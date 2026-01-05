@@ -639,6 +639,7 @@ type ChatContentBlock struct {
 
 	// Not in OpenAI's schemas, but sent by a few providers (Anthropic, Bedrock are some of them)
 	CacheControl *CacheControl `json:"cache_control,omitempty"`
+	Citations    *Citations    `json:"citations,omitempty"`
 }
 
 type CacheControlType string
@@ -738,8 +739,8 @@ func (cm *ChatAssistantMessage) UnmarshalJSON(data []byte) error {
 
 // ChatAssistantMessageAnnotation represents an annotation in a response.
 type ChatAssistantMessageAnnotation struct {
-	Type     string                                 `json:"type"`
-	Citation ChatAssistantMessageAnnotationCitation `json:"url_citation"`
+	Type        string                                 `json:"type"`
+	URLCitation ChatAssistantMessageAnnotationCitation `json:"url_citation"`
 }
 
 // ChatAssistantMessageAnnotationCitation represents a citation in a response.
