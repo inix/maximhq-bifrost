@@ -113042,11 +113042,17 @@
                         "type": "object",
                         "description": "MCP client configuration",
                         "properties": {
-                          "id": {
-                            "type": "string"
+                          "client_id": {
+                            "type": "string",
+                            "description": "Unique identifier for the MCP client"
                           },
                           "name": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "Display name for the MCP client"
+                          },
+                          "is_code_mode_client": {
+                            "type": "boolean",
+                            "description": "Whether this client is available in code mode"
                           },
                           "connection_type": {
                             "type": "string",
@@ -113090,7 +113096,8 @@
                             "type": "object",
                             "additionalProperties": {
                               "type": "string"
-                            }
+                            },
+                            "description": "Custom headers to include in requests"
                           },
                           "tools_to_execute": {
                             "type": "array",
@@ -113098,6 +113105,21 @@
                               "type": "string"
                             },
                             "description": "Include-only list for tools.\n[\"*\"] => all tools are included\n[] => no tools are included\n[\"tool1\", \"tool2\"] => include only the specified tools\n"
+                          },
+                          "tools_to_auto_execute": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "List of tools that can be auto-executed without user approval.\nMust be a subset of tools_to_execute.\n[\"*\"] => all executable tools can be auto-executed\n[] => no tools are auto-executed\n[\"tool1\", \"tool2\"] => only specified tools can be auto-executed\n"
+                          },
+                          "tool_pricing": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "number",
+                              "format": "double"
+                            },
+                            "description": "Per-tool cost in USD for execution.\nKey is the tool name, value is the cost per execution.\nExample: {\"read_file\": 0.001, \"write_file\": 0.002}\n"
                           }
                         }
                       },
@@ -113235,11 +113257,17 @@
                 "type": "object",
                 "description": "MCP client configuration",
                 "properties": {
-                  "id": {
-                    "type": "string"
+                  "client_id": {
+                    "type": "string",
+                    "description": "Unique identifier for the MCP client"
                   },
                   "name": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Display name for the MCP client"
+                  },
+                  "is_code_mode_client": {
+                    "type": "boolean",
+                    "description": "Whether this client is available in code mode"
                   },
                   "connection_type": {
                     "type": "string",
@@ -113283,7 +113311,8 @@
                     "type": "object",
                     "additionalProperties": {
                       "type": "string"
-                    }
+                    },
+                    "description": "Custom headers to include in requests"
                   },
                   "tools_to_execute": {
                     "type": "array",
@@ -113291,6 +113320,21 @@
                       "type": "string"
                     },
                     "description": "Include-only list for tools.\n[\"*\"] => all tools are included\n[] => no tools are included\n[\"tool1\", \"tool2\"] => include only the specified tools\n"
+                  },
+                  "tools_to_auto_execute": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "List of tools that can be auto-executed without user approval.\nMust be a subset of tools_to_execute.\n[\"*\"] => all executable tools can be auto-executed\n[] => no tools are auto-executed\n[\"tool1\", \"tool2\"] => only specified tools can be auto-executed\n"
+                  },
+                  "tool_pricing": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "number",
+                      "format": "double"
+                    },
+                    "description": "Per-tool cost in USD for execution.\nKey is the tool name, value is the cost per execution.\nExample: {\"read_file\": 0.001, \"write_file\": 0.002}\n"
                   }
                 }
               }
@@ -113511,11 +113555,17 @@
                 "type": "object",
                 "description": "MCP client configuration",
                 "properties": {
-                  "id": {
-                    "type": "string"
+                  "client_id": {
+                    "type": "string",
+                    "description": "Unique identifier for the MCP client"
                   },
                   "name": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Display name for the MCP client"
+                  },
+                  "is_code_mode_client": {
+                    "type": "boolean",
+                    "description": "Whether this client is available in code mode"
                   },
                   "connection_type": {
                     "type": "string",
@@ -113559,7 +113609,8 @@
                     "type": "object",
                     "additionalProperties": {
                       "type": "string"
-                    }
+                    },
+                    "description": "Custom headers to include in requests"
                   },
                   "tools_to_execute": {
                     "type": "array",
@@ -113567,6 +113618,21 @@
                       "type": "string"
                     },
                     "description": "Include-only list for tools.\n[\"*\"] => all tools are included\n[] => no tools are included\n[\"tool1\", \"tool2\"] => include only the specified tools\n"
+                  },
+                  "tools_to_auto_execute": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "List of tools that can be auto-executed without user approval.\nMust be a subset of tools_to_execute.\n[\"*\"] => all executable tools can be auto-executed\n[] => no tools are auto-executed\n[\"tool1\", \"tool2\"] => only specified tools can be auto-executed\n"
+                  },
+                  "tool_pricing": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "number",
+                      "format": "double"
+                    },
+                    "description": "Per-tool cost in USD for execution.\nKey is the tool name, value is the cost per execution.\nExample: {\"read_file\": 0.001, \"write_file\": 0.002}\n"
                   }
                 }
               }
@@ -119548,6 +119614,1034 @@
                           "type": "string"
                         }
                       }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Error response from Bifrost",
+                  "properties": {
+                    "event_id": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string"
+                    },
+                    "is_bifrost_error": {
+                      "type": "boolean"
+                    },
+                    "status_code": {
+                      "type": "integer"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string"
+                        },
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "param": {
+                          "type": "string"
+                        },
+                        "event_id": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "extra_fields": {
+                      "type": "object",
+                      "properties": {
+                        "provider": {
+                          "type": "string",
+                          "description": "AI model provider identifier",
+                          "enum": [
+                            "openai",
+                            "azure",
+                            "anthropic",
+                            "bedrock",
+                            "cohere",
+                            "vertex",
+                            "mistral",
+                            "ollama",
+                            "groq",
+                            "sgl",
+                            "parasail",
+                            "perplexity",
+                            "cerebras",
+                            "gemini",
+                            "openrouter",
+                            "elevenlabs",
+                            "huggingface",
+                            "nebius",
+                            "xai"
+                          ]
+                        },
+                        "model_requested": {
+                          "type": "string"
+                        },
+                        "request_type": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mcp-logs": {
+      "get": {
+        "operationId": "getMCPLogs",
+        "summary": "Get MCP tool logs",
+        "description": "Retrieves MCP tool execution logs with filtering, search, and pagination via query parameters.\n",
+        "tags": [
+          "Logging"
+        ],
+        "parameters": [
+          {
+            "name": "tool_names",
+            "in": "query",
+            "description": "Comma-separated list of tool names to filter by",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "server_labels",
+            "in": "query",
+            "description": "Comma-separated list of server labels to filter by",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Comma-separated list of statuses to filter by (processing, success, error)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "llm_request_ids",
+            "in": "query",
+            "description": "Comma-separated list of LLM request IDs to filter by",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "start_time",
+            "in": "query",
+            "description": "Start time filter (RFC3339 format)",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "end_time",
+            "in": "query",
+            "description": "End time filter (RFC3339 format)",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "min_latency",
+            "in": "query",
+            "description": "Minimum latency filter (milliseconds)",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "max_latency",
+            "in": "query",
+            "description": "Maximum latency filter (milliseconds)",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "content_search",
+            "in": "query",
+            "description": "Search in tool arguments and results",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Number of logs to return (default 50, max 1000)",
+            "schema": {
+              "type": "integer",
+              "default": 50,
+              "maximum": 1000
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "description": "Number of logs to skip",
+            "schema": {
+              "type": "integer",
+              "default": 0
+            }
+          },
+          {
+            "name": "sort_by",
+            "in": "query",
+            "description": "Field to sort by",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "timestamp",
+                "latency"
+              ],
+              "default": "timestamp"
+            }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "description": "Sort order",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "desc"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Search MCP logs response",
+                  "properties": {
+                    "logs": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "description": "MCP tool execution log entry",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "description": "Unique identifier for the log entry"
+                          },
+                          "llm_request_id": {
+                            "type": "string",
+                            "description": "Links to the LLM request that triggered this tool call"
+                          },
+                          "timestamp": {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "When the tool execution started"
+                          },
+                          "tool_name": {
+                            "type": "string",
+                            "description": "Name of the MCP tool that was executed"
+                          },
+                          "server_label": {
+                            "type": "string",
+                            "description": "Label of the MCP server that provided the tool"
+                          },
+                          "arguments": {
+                            "type": "object",
+                            "additionalProperties": true,
+                            "description": "Tool execution arguments"
+                          },
+                          "result": {
+                            "type": "object",
+                            "additionalProperties": true,
+                            "description": "Tool execution result"
+                          },
+                          "error_details": {
+                            "type": "object",
+                            "additionalProperties": true,
+                            "description": "Error details if execution failed"
+                          },
+                          "latency": {
+                            "type": "number",
+                            "description": "Execution time in milliseconds"
+                          },
+                          "cost": {
+                            "type": "number",
+                            "description": "Cost in dollars for this tool execution"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "processing",
+                              "success",
+                              "error"
+                            ],
+                            "description": "Execution status"
+                          },
+                          "created_at": {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "When the log entry was created"
+                          }
+                        }
+                      }
+                    },
+                    "pagination": {
+                      "type": "object",
+                      "properties": {
+                        "limit": {
+                          "type": "integer"
+                        },
+                        "offset": {
+                          "type": "integer"
+                        },
+                        "sort_by": {
+                          "type": "string"
+                        },
+                        "order": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "stats": {
+                      "type": "object",
+                      "description": "MCP tool log statistics",
+                      "properties": {
+                        "total_executions": {
+                          "type": "integer",
+                          "description": "Total number of tool executions"
+                        },
+                        "success_rate": {
+                          "type": "number",
+                          "description": "Success rate percentage"
+                        },
+                        "average_latency": {
+                          "type": "number",
+                          "description": "Average execution latency in milliseconds"
+                        },
+                        "total_cost": {
+                          "type": "number",
+                          "description": "Total cost in dollars for all executions"
+                        }
+                      }
+                    },
+                    "has_logs": {
+                      "type": "boolean",
+                      "description": "Whether any logs exist in the system"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Error response from Bifrost",
+                  "properties": {
+                    "event_id": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string"
+                    },
+                    "is_bifrost_error": {
+                      "type": "boolean"
+                    },
+                    "status_code": {
+                      "type": "integer"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string"
+                        },
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "param": {
+                          "type": "string"
+                        },
+                        "event_id": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "extra_fields": {
+                      "type": "object",
+                      "properties": {
+                        "provider": {
+                          "type": "string",
+                          "description": "AI model provider identifier",
+                          "enum": [
+                            "openai",
+                            "azure",
+                            "anthropic",
+                            "bedrock",
+                            "cohere",
+                            "vertex",
+                            "mistral",
+                            "ollama",
+                            "groq",
+                            "sgl",
+                            "parasail",
+                            "perplexity",
+                            "cerebras",
+                            "gemini",
+                            "openrouter",
+                            "elevenlabs",
+                            "huggingface",
+                            "nebius",
+                            "xai"
+                          ]
+                        },
+                        "model_requested": {
+                          "type": "string"
+                        },
+                        "request_type": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Error response from Bifrost",
+                  "properties": {
+                    "event_id": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string"
+                    },
+                    "is_bifrost_error": {
+                      "type": "boolean"
+                    },
+                    "status_code": {
+                      "type": "integer"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string"
+                        },
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "param": {
+                          "type": "string"
+                        },
+                        "event_id": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "extra_fields": {
+                      "type": "object",
+                      "properties": {
+                        "provider": {
+                          "type": "string",
+                          "description": "AI model provider identifier",
+                          "enum": [
+                            "openai",
+                            "azure",
+                            "anthropic",
+                            "bedrock",
+                            "cohere",
+                            "vertex",
+                            "mistral",
+                            "ollama",
+                            "groq",
+                            "sgl",
+                            "parasail",
+                            "perplexity",
+                            "cerebras",
+                            "gemini",
+                            "openrouter",
+                            "elevenlabs",
+                            "huggingface",
+                            "nebius",
+                            "xai"
+                          ]
+                        },
+                        "model_requested": {
+                          "type": "string"
+                        },
+                        "request_type": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteMCPLogs",
+        "summary": "Delete MCP tool logs",
+        "description": "Deletes MCP tool logs by their IDs.",
+        "tags": [
+          "Logging"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "Delete MCP logs request",
+                "required": [
+                  "ids"
+                ],
+                "properties": {
+                  "ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Array of log IDs to delete"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "MCP tool logs deleted successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Simple message response",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Error response from Bifrost",
+                  "properties": {
+                    "event_id": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string"
+                    },
+                    "is_bifrost_error": {
+                      "type": "boolean"
+                    },
+                    "status_code": {
+                      "type": "integer"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string"
+                        },
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "param": {
+                          "type": "string"
+                        },
+                        "event_id": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "extra_fields": {
+                      "type": "object",
+                      "properties": {
+                        "provider": {
+                          "type": "string",
+                          "description": "AI model provider identifier",
+                          "enum": [
+                            "openai",
+                            "azure",
+                            "anthropic",
+                            "bedrock",
+                            "cohere",
+                            "vertex",
+                            "mistral",
+                            "ollama",
+                            "groq",
+                            "sgl",
+                            "parasail",
+                            "perplexity",
+                            "cerebras",
+                            "gemini",
+                            "openrouter",
+                            "elevenlabs",
+                            "huggingface",
+                            "nebius",
+                            "xai"
+                          ]
+                        },
+                        "model_requested": {
+                          "type": "string"
+                        },
+                        "request_type": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Error response from Bifrost",
+                  "properties": {
+                    "event_id": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string"
+                    },
+                    "is_bifrost_error": {
+                      "type": "boolean"
+                    },
+                    "status_code": {
+                      "type": "integer"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string"
+                        },
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "param": {
+                          "type": "string"
+                        },
+                        "event_id": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "extra_fields": {
+                      "type": "object",
+                      "properties": {
+                        "provider": {
+                          "type": "string",
+                          "description": "AI model provider identifier",
+                          "enum": [
+                            "openai",
+                            "azure",
+                            "anthropic",
+                            "bedrock",
+                            "cohere",
+                            "vertex",
+                            "mistral",
+                            "ollama",
+                            "groq",
+                            "sgl",
+                            "parasail",
+                            "perplexity",
+                            "cerebras",
+                            "gemini",
+                            "openrouter",
+                            "elevenlabs",
+                            "huggingface",
+                            "nebius",
+                            "xai"
+                          ]
+                        },
+                        "model_requested": {
+                          "type": "string"
+                        },
+                        "request_type": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mcp-logs/stats": {
+      "get": {
+        "operationId": "getMCPLogsStats",
+        "summary": "Get MCP tool log statistics",
+        "description": "Returns statistics for MCP tool logs matching the specified filters.",
+        "tags": [
+          "Logging"
+        ],
+        "parameters": [
+          {
+            "name": "tool_names",
+            "in": "query",
+            "description": "Comma-separated list of tool names to filter by",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "server_labels",
+            "in": "query",
+            "description": "Comma-separated list of server labels to filter by",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Comma-separated list of statuses to filter by",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "llm_request_ids",
+            "in": "query",
+            "description": "Comma-separated list of LLM request IDs to filter by",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "start_time",
+            "in": "query",
+            "description": "Start time filter (RFC3339 format)",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "end_time",
+            "in": "query",
+            "description": "End time filter (RFC3339 format)",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "min_latency",
+            "in": "query",
+            "description": "Minimum latency filter",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "max_latency",
+            "in": "query",
+            "description": "Maximum latency filter",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "content_search",
+            "in": "query",
+            "description": "Search in tool arguments and results",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "MCP tool log statistics",
+                  "properties": {
+                    "total_executions": {
+                      "type": "integer",
+                      "description": "Total number of tool executions"
+                    },
+                    "success_rate": {
+                      "type": "number",
+                      "description": "Success rate percentage"
+                    },
+                    "average_latency": {
+                      "type": "number",
+                      "description": "Average execution latency in milliseconds"
+                    },
+                    "total_cost": {
+                      "type": "number",
+                      "description": "Total cost in dollars for all executions"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Error response from Bifrost",
+                  "properties": {
+                    "event_id": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string"
+                    },
+                    "is_bifrost_error": {
+                      "type": "boolean"
+                    },
+                    "status_code": {
+                      "type": "integer"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string"
+                        },
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "param": {
+                          "type": "string"
+                        },
+                        "event_id": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "extra_fields": {
+                      "type": "object",
+                      "properties": {
+                        "provider": {
+                          "type": "string",
+                          "description": "AI model provider identifier",
+                          "enum": [
+                            "openai",
+                            "azure",
+                            "anthropic",
+                            "bedrock",
+                            "cohere",
+                            "vertex",
+                            "mistral",
+                            "ollama",
+                            "groq",
+                            "sgl",
+                            "parasail",
+                            "perplexity",
+                            "cerebras",
+                            "gemini",
+                            "openrouter",
+                            "elevenlabs",
+                            "huggingface",
+                            "nebius",
+                            "xai"
+                          ]
+                        },
+                        "model_requested": {
+                          "type": "string"
+                        },
+                        "request_type": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Error response from Bifrost",
+                  "properties": {
+                    "event_id": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string"
+                    },
+                    "is_bifrost_error": {
+                      "type": "boolean"
+                    },
+                    "status_code": {
+                      "type": "integer"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string"
+                        },
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "param": {
+                          "type": "string"
+                        },
+                        "event_id": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "extra_fields": {
+                      "type": "object",
+                      "properties": {
+                        "provider": {
+                          "type": "string",
+                          "description": "AI model provider identifier",
+                          "enum": [
+                            "openai",
+                            "azure",
+                            "anthropic",
+                            "bedrock",
+                            "cohere",
+                            "vertex",
+                            "mistral",
+                            "ollama",
+                            "groq",
+                            "sgl",
+                            "parasail",
+                            "perplexity",
+                            "cerebras",
+                            "gemini",
+                            "openrouter",
+                            "elevenlabs",
+                            "huggingface",
+                            "nebius",
+                            "xai"
+                          ]
+                        },
+                        "model_requested": {
+                          "type": "string"
+                        },
+                        "request_type": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mcp-logs/filterdata": {
+      "get": {
+        "operationId": "getMCPLogsFilterData",
+        "summary": "Get available MCP log filter data",
+        "description": "Returns all unique filter data from MCP tool logs (tool names, server labels).",
+        "tags": [
+          "Logging"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Available MCP log filter data",
+                  "properties": {
+                    "tool_names": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "All unique tool names"
+                    },
+                    "server_labels": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "All unique server labels"
                     }
                   }
                 }
@@ -137512,11 +138606,17 @@
             "type": "object",
             "description": "MCP client configuration",
             "properties": {
-              "id": {
-                "type": "string"
+              "client_id": {
+                "type": "string",
+                "description": "Unique identifier for the MCP client"
               },
               "name": {
-                "type": "string"
+                "type": "string",
+                "description": "Display name for the MCP client"
+              },
+              "is_code_mode_client": {
+                "type": "boolean",
+                "description": "Whether this client is available in code mode"
               },
               "connection_type": {
                 "type": "string",
@@ -137560,7 +138660,8 @@
                 "type": "object",
                 "additionalProperties": {
                   "type": "string"
-                }
+                },
+                "description": "Custom headers to include in requests"
               },
               "tools_to_execute": {
                 "type": "array",
@@ -137568,6 +138669,21 @@
                   "type": "string"
                 },
                 "description": "Include-only list for tools.\n[\"*\"] => all tools are included\n[] => no tools are included\n[\"tool1\", \"tool2\"] => include only the specified tools\n"
+              },
+              "tools_to_auto_execute": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "List of tools that can be auto-executed without user approval.\nMust be a subset of tools_to_execute.\n[\"*\"] => all executable tools can be auto-executed\n[] => no tools are auto-executed\n[\"tool1\", \"tool2\"] => only specified tools can be auto-executed\n"
+              },
+              "tool_pricing": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "number",
+                  "format": "double"
+                },
+                "description": "Per-tool cost in USD for execution.\nKey is the tool name, value is the cost per execution.\nExample: {\"read_file\": 0.001, \"write_file\": 0.002}\n"
               }
             }
           },
@@ -137605,11 +138721,17 @@
         "type": "object",
         "description": "MCP client configuration",
         "properties": {
-          "id": {
-            "type": "string"
+          "client_id": {
+            "type": "string",
+            "description": "Unique identifier for the MCP client"
           },
           "name": {
-            "type": "string"
+            "type": "string",
+            "description": "Display name for the MCP client"
+          },
+          "is_code_mode_client": {
+            "type": "boolean",
+            "description": "Whether this client is available in code mode"
           },
           "connection_type": {
             "type": "string",
@@ -137653,7 +138775,8 @@
             "type": "object",
             "additionalProperties": {
               "type": "string"
-            }
+            },
+            "description": "Custom headers to include in requests"
           },
           "tools_to_execute": {
             "type": "array",
@@ -137661,6 +138784,21 @@
               "type": "string"
             },
             "description": "Include-only list for tools.\n[\"*\"] => all tools are included\n[] => no tools are included\n[\"tool1\", \"tool2\"] => include only the specified tools\n"
+          },
+          "tools_to_auto_execute": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "List of tools that can be auto-executed without user approval.\nMust be a subset of tools_to_execute.\n[\"*\"] => all executable tools can be auto-executed\n[] => no tools are auto-executed\n[\"tool1\", \"tool2\"] => only specified tools can be auto-executed\n"
+          },
+          "tool_pricing": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number",
+              "format": "double"
+            },
+            "description": "Per-tool cost in USD for execution.\nKey is the tool name, value is the cost per execution.\nExample: {\"read_file\": 0.001, \"write_file\": 0.002}\n"
           }
         }
       },
@@ -138910,6 +140048,300 @@
           },
           "remaining": {
             "type": "integer"
+          }
+        }
+      },
+      "MCPToolLogEntry": {
+        "type": "object",
+        "description": "MCP tool execution log entry",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique identifier for the log entry"
+          },
+          "llm_request_id": {
+            "type": "string",
+            "description": "Links to the LLM request that triggered this tool call"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the tool execution started"
+          },
+          "tool_name": {
+            "type": "string",
+            "description": "Name of the MCP tool that was executed"
+          },
+          "server_label": {
+            "type": "string",
+            "description": "Label of the MCP server that provided the tool"
+          },
+          "arguments": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Tool execution arguments"
+          },
+          "result": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Tool execution result"
+          },
+          "error_details": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Error details if execution failed"
+          },
+          "latency": {
+            "type": "number",
+            "description": "Execution time in milliseconds"
+          },
+          "cost": {
+            "type": "number",
+            "description": "Cost in dollars for this tool execution"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "processing",
+              "success",
+              "error"
+            ],
+            "description": "Execution status"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the log entry was created"
+          }
+        }
+      },
+      "MCPToolLogSearchFilters": {
+        "type": "object",
+        "description": "MCP tool log search filters",
+        "properties": {
+          "tool_names": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Filter by tool names"
+          },
+          "server_labels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Filter by server labels"
+          },
+          "status": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Filter by execution status"
+          },
+          "llm_request_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Filter by linked LLM request IDs"
+          },
+          "start_time": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Filter by start time (RFC3339 format)"
+          },
+          "end_time": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Filter by end time (RFC3339 format)"
+          },
+          "min_latency": {
+            "type": "number",
+            "description": "Filter by minimum latency"
+          },
+          "max_latency": {
+            "type": "number",
+            "description": "Filter by maximum latency"
+          },
+          "content_search": {
+            "type": "string",
+            "description": "Search in tool arguments and results"
+          }
+        }
+      },
+      "MCPToolLogStats": {
+        "type": "object",
+        "description": "MCP tool log statistics",
+        "properties": {
+          "total_executions": {
+            "type": "integer",
+            "description": "Total number of tool executions"
+          },
+          "success_rate": {
+            "type": "number",
+            "description": "Success rate percentage"
+          },
+          "average_latency": {
+            "type": "number",
+            "description": "Average execution latency in milliseconds"
+          },
+          "total_cost": {
+            "type": "number",
+            "description": "Total cost in dollars for all executions"
+          }
+        }
+      },
+      "SearchMCPLogsResponse": {
+        "type": "object",
+        "description": "Search MCP logs response",
+        "properties": {
+          "logs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "MCP tool execution log entry",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Unique identifier for the log entry"
+                },
+                "llm_request_id": {
+                  "type": "string",
+                  "description": "Links to the LLM request that triggered this tool call"
+                },
+                "timestamp": {
+                  "type": "string",
+                  "format": "date-time",
+                  "description": "When the tool execution started"
+                },
+                "tool_name": {
+                  "type": "string",
+                  "description": "Name of the MCP tool that was executed"
+                },
+                "server_label": {
+                  "type": "string",
+                  "description": "Label of the MCP server that provided the tool"
+                },
+                "arguments": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "description": "Tool execution arguments"
+                },
+                "result": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "description": "Tool execution result"
+                },
+                "error_details": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "description": "Error details if execution failed"
+                },
+                "latency": {
+                  "type": "number",
+                  "description": "Execution time in milliseconds"
+                },
+                "cost": {
+                  "type": "number",
+                  "description": "Cost in dollars for this tool execution"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "processing",
+                    "success",
+                    "error"
+                  ],
+                  "description": "Execution status"
+                },
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "description": "When the log entry was created"
+                }
+              }
+            }
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "limit": {
+                "type": "integer"
+              },
+              "offset": {
+                "type": "integer"
+              },
+              "sort_by": {
+                "type": "string"
+              },
+              "order": {
+                "type": "string"
+              }
+            }
+          },
+          "stats": {
+            "type": "object",
+            "description": "MCP tool log statistics",
+            "properties": {
+              "total_executions": {
+                "type": "integer",
+                "description": "Total number of tool executions"
+              },
+              "success_rate": {
+                "type": "number",
+                "description": "Success rate percentage"
+              },
+              "average_latency": {
+                "type": "number",
+                "description": "Average execution latency in milliseconds"
+              },
+              "total_cost": {
+                "type": "number",
+                "description": "Total cost in dollars for all executions"
+              }
+            }
+          },
+          "has_logs": {
+            "type": "boolean",
+            "description": "Whether any logs exist in the system"
+          }
+        }
+      },
+      "MCPLogsFilterDataResponse": {
+        "type": "object",
+        "description": "Available MCP log filter data",
+        "properties": {
+          "tool_names": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "All unique tool names"
+          },
+          "server_labels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "All unique server labels"
+          }
+        }
+      },
+      "DeleteMCPLogsRequest": {
+        "type": "object",
+        "description": "Delete MCP logs request",
+        "required": [
+          "ids"
+        ],
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Array of log IDs to delete"
           }
         }
       },
