@@ -895,10 +895,10 @@ func ToAnthropicResponsesStreamResponse(ctx context.Context, bifrostResp *schema
 			// Computer tool - emit content_block_start
 			streamResp.Type = AnthropicStreamEventTypeContentBlockStart
 
-			if bifrostResp.ContentIndex != nil {
-				streamResp.Index = bifrostResp.ContentIndex
-			} else if bifrostResp.OutputIndex != nil {
+			if bifrostResp.OutputIndex != nil {
 				streamResp.Index = bifrostResp.OutputIndex
+			} else if bifrostResp.ContentIndex != nil {
+				streamResp.Index = bifrostResp.ContentIndex
 			}
 
 			// Build the content_block as tool_use
@@ -916,10 +916,11 @@ func ToAnthropicResponsesStreamResponse(ctx context.Context, bifrostResp *schema
 		} else {
 			// Text or other content blocks - emit content_block_start
 			streamResp.Type = AnthropicStreamEventTypeContentBlockStart
-			if bifrostResp.ContentIndex != nil {
-				streamResp.Index = bifrostResp.ContentIndex
-			} else if bifrostResp.OutputIndex != nil {
+			// Use OutputIndex for global Anthropic indexing
+			if bifrostResp.OutputIndex != nil {
 				streamResp.Index = bifrostResp.OutputIndex
+			} else if bifrostResp.ContentIndex != nil {
+				streamResp.Index = bifrostResp.ContentIndex
 			}
 
 			// Build content_block based on item type
@@ -933,6 +934,7 @@ func ToAnthropicResponsesStreamResponse(ctx context.Context, bifrostResp *schema
 					case schemas.ResponsesMessageTypeReasoning:
 						contentBlock.Type = AnthropicContentBlockTypeThinking
 						contentBlock.Thinking = schemas.Ptr("")
+						contentBlock.Signature = schemas.Ptr("")
 						// Preserve signature if present
 						if bifrostResp.Item.ResponsesReasoning != nil && bifrostResp.Item.ResponsesReasoning.EncryptedContent != nil && *bifrostResp.Item.ResponsesReasoning.EncryptedContent != "" {
 							contentBlock.Data = bifrostResp.Item.ResponsesReasoning.EncryptedContent
@@ -948,6 +950,7 @@ func ToAnthropicResponsesStreamResponse(ctx context.Context, bifrostResp *schema
 							// This is actually reasoning content, not a function call
 							contentBlock.Type = AnthropicContentBlockTypeThinking
 							contentBlock.Thinking = schemas.Ptr("")
+							contentBlock.Signature = schemas.Ptr("")
 							// Check if there's encrypted content for redacted_thinking
 							if bifrostResp.Item.ResponsesReasoning.EncryptedContent != nil && *bifrostResp.Item.ResponsesReasoning.EncryptedContent != "" {
 								contentBlock.Type = AnthropicContentBlockTypeRedactedThinking
@@ -977,6 +980,7 @@ func ToAnthropicResponsesStreamResponse(ctx context.Context, bifrostResp *schema
 							if isFirstBlock && hasReasoningInResponse {
 								contentBlock.Type = AnthropicContentBlockTypeThinking
 								contentBlock.Thinking = schemas.Ptr("")
+								contentBlock.Signature = schemas.Ptr("")
 							} else {
 								contentBlock.Type = AnthropicContentBlockTypeToolUse
 								if bifrostResp.Item.ResponsesToolMessage != nil {
@@ -1049,7 +1053,11 @@ func ToAnthropicResponsesStreamResponse(ctx context.Context, bifrostResp *schema
 
 	case schemas.ResponsesStreamResponseTypeOutputTextDelta:
 		streamResp.Type = AnthropicStreamEventTypeContentBlockDelta
-		if bifrostResp.ContentIndex != nil {
+		// Use OutputIndex instead of ContentIndex for global Anthropic indexing
+		if bifrostResp.OutputIndex != nil {
+			streamResp.Index = bifrostResp.OutputIndex
+		} else if bifrostResp.ContentIndex != nil {
+			// Fallback to ContentIndex if OutputIndex not available
 			streamResp.Index = bifrostResp.ContentIndex
 		}
 		if bifrostResp.Delta != nil {
@@ -1061,7 +1069,10 @@ func ToAnthropicResponsesStreamResponse(ctx context.Context, bifrostResp *schema
 
 	case schemas.ResponsesStreamResponseTypeFunctionCallArgumentsDelta:
 		streamResp.Type = AnthropicStreamEventTypeContentBlockDelta
-		if bifrostResp.ContentIndex != nil {
+		// Use OutputIndex for global Anthropic indexing
+		if bifrostResp.OutputIndex != nil {
+			streamResp.Index = bifrostResp.OutputIndex
+		} else if bifrostResp.ContentIndex != nil {
 			streamResp.Index = bifrostResp.ContentIndex
 		}
 		if bifrostResp.Arguments != nil {
@@ -1079,7 +1090,10 @@ func ToAnthropicResponsesStreamResponse(ctx context.Context, bifrostResp *schema
 
 	case schemas.ResponsesStreamResponseTypeReasoningSummaryTextDelta:
 		streamResp.Type = AnthropicStreamEventTypeContentBlockDelta
-		if bifrostResp.ContentIndex != nil {
+		// Use OutputIndex for global Anthropic indexing
+		if bifrostResp.OutputIndex != nil {
+			streamResp.Index = bifrostResp.OutputIndex
+		} else if bifrostResp.ContentIndex != nil {
 			streamResp.Index = bifrostResp.ContentIndex
 		}
 
@@ -1110,10 +1124,11 @@ func ToAnthropicResponsesStreamResponse(ctx context.Context, bifrostResp *schema
 			// Note: We're sending the complete action JSON in one delta
 			streamResp.Type = AnthropicStreamEventTypeContentBlockDelta
 
-			if bifrostResp.ContentIndex != nil {
-				streamResp.Index = bifrostResp.ContentIndex
-			} else if bifrostResp.OutputIndex != nil {
+			// Use OutputIndex for global Anthropic indexing
+			if bifrostResp.OutputIndex != nil {
 				streamResp.Index = bifrostResp.OutputIndex
+			} else if bifrostResp.ContentIndex != nil {
+				streamResp.Index = bifrostResp.ContentIndex
 			}
 
 			// Convert the action to Anthropic format and marshal to JSON
@@ -1137,10 +1152,11 @@ func ToAnthropicResponsesStreamResponse(ctx context.Context, bifrostResp *schema
 		} else {
 			// For text blocks and other content blocks, emit content_block_stop
 			streamResp.Type = AnthropicStreamEventTypeContentBlockStop
-			if bifrostResp.ContentIndex != nil {
-				streamResp.Index = bifrostResp.ContentIndex
-			} else if bifrostResp.OutputIndex != nil {
+			// Use OutputIndex for global Anthropic indexing
+			if bifrostResp.OutputIndex != nil {
 				streamResp.Index = bifrostResp.OutputIndex
+			} else if bifrostResp.ContentIndex != nil {
+				streamResp.Index = bifrostResp.ContentIndex
 			}
 		}
 	case schemas.ResponsesStreamResponseTypePing:
@@ -1150,6 +1166,10 @@ func ToAnthropicResponsesStreamResponse(ctx context.Context, bifrostResp *schema
 		streamResp.Type = AnthropicStreamEventTypeMessageStop
 		anthropicContentDeltaEvent := &AnthropicStreamEvent{
 			Type: AnthropicStreamEventTypeMessageDelta,
+			Delta: &AnthropicStreamDelta{
+				StopReason:   schemas.Ptr(AnthropicStopReasonEndTurn),
+				StopSequence: schemas.Ptr(""),
+			},
 		}
 		if bifrostResp.Response.Usage != nil {
 			anthropicContentDeltaEvent.Usage = &AnthropicUsage{
@@ -1165,7 +1185,8 @@ func ToAnthropicResponsesStreamResponse(ctx context.Context, bifrostResp *schema
 		}
 		if bifrostResp.Response.StopReason != nil {
 			anthropicContentDeltaEvent.Delta = &AnthropicStreamDelta{
-				StopReason: schemas.Ptr(ConvertBifrostFinishReasonToAnthropic(*bifrostResp.Response.StopReason)),
+				StopReason:   schemas.Ptr(ConvertBifrostFinishReasonToAnthropic(*bifrostResp.Response.StopReason)),
+				StopSequence: nil,
 			}
 		}
 		return []*AnthropicStreamEvent{anthropicContentDeltaEvent, streamResp}
@@ -1173,10 +1194,11 @@ func ToAnthropicResponsesStreamResponse(ctx context.Context, bifrostResp *schema
 	case schemas.ResponsesStreamResponseTypeMCPCallArgumentsDelta:
 		// MCP call arguments delta - convert to content_block_delta with input_json
 		streamResp.Type = AnthropicStreamEventTypeContentBlockDelta
-		if bifrostResp.ContentIndex != nil {
-			streamResp.Index = bifrostResp.ContentIndex
-		} else if bifrostResp.OutputIndex != nil {
+		// Use OutputIndex for global Anthropic indexing
+		if bifrostResp.OutputIndex != nil {
 			streamResp.Index = bifrostResp.OutputIndex
+		} else if bifrostResp.ContentIndex != nil {
+			streamResp.Index = bifrostResp.ContentIndex
 		}
 		if bifrostResp.Delta != nil {
 			streamResp.Delta = &AnthropicStreamDelta{
@@ -1194,10 +1216,11 @@ func ToAnthropicResponsesStreamResponse(ctx context.Context, bifrostResp *schema
 	case schemas.ResponsesStreamResponseTypeMCPCallCompleted:
 		// MCP call completed - emit content_block_stop
 		streamResp.Type = AnthropicStreamEventTypeContentBlockStop
-		if bifrostResp.ContentIndex != nil {
-			streamResp.Index = bifrostResp.ContentIndex
-		} else if bifrostResp.OutputIndex != nil {
+		// Use OutputIndex for global Anthropic indexing
+		if bifrostResp.OutputIndex != nil {
 			streamResp.Index = bifrostResp.OutputIndex
+		} else if bifrostResp.ContentIndex != nil {
+			streamResp.Index = bifrostResp.ContentIndex
 		}
 
 	case schemas.ResponsesStreamResponseTypeMCPCallFailed:
