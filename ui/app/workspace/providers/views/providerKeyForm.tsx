@@ -24,6 +24,8 @@ const providerKeyFormSchema = z.object({
 	key: modelProviderKeySchema,
 });
 
+type ProviderKeyFormValues = z.infer<typeof modelProviderKeySchema>;
+
 export default function ProviderKeyForm({ provider, keyIndex, onCancel, onSave }: Props) {
 	const [updateProvider, { isLoading: isUpdatingProvider }] = useUpdateProviderMutation();
 	const isEditing = provider?.keys?.[keyIndex] !== undefined;
@@ -33,10 +35,9 @@ export default function ProviderKeyForm({ provider, keyIndex, onCancel, onSave }
 		mode: "onChange",
 		reValidateMode: "onChange",
 		defaultValues: {
-			key: provider?.keys?.[keyIndex] ?? {
+			key: (provider?.keys?.[keyIndex] as ProviderKeyFormValues) ?? {
 				id: uuid(),
 				name: "",
-				value: "",
 				models: [],
 				weight: 1.0,
 			},

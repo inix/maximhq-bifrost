@@ -602,7 +602,7 @@ func makeProviderConfig(keyName, keyValue string) configstore.ProviderConfig {
 			{
 				ID:     uuid.NewString(),
 				Name:   keyName,
-				Value:  keyValue,
+				Value:  *schemas.NewEnvVar(keyValue),
 				Weight: 1,
 			},
 		},
@@ -754,7 +754,7 @@ func makeProviderConfigWithNetwork(keyName, keyValue, baseURL string) configstor
 			{
 				ID:     uuid.NewString(),
 				Name:   keyName,
-				Value:  keyValue,
+				Value:  *schemas.NewEnvVar(keyValue),
 				Weight: 1,
 			},
 		},
@@ -825,7 +825,7 @@ func makeTableKey(keyID, name, value, provider string) tables.TableKey {
 	return tables.TableKey{
 		KeyID:    keyID,
 		Name:     name,
-		Value:    value,
+		Value:    *schemas.NewEnvVar(value),
 		Provider: provider,
 		Weight:   &defaultWeight,
 	}
@@ -986,13 +986,13 @@ func TestLoadConfig_Providers_Merge(t *testing.T) {
 			{
 				ID:     "key-1",
 				Name:   "openai-db-key-1",
-				Value:  "sk-db-123",
+				Value:  *schemas.NewEnvVar("sk-db-123"),
 				Weight: 1,
 			},
 			{
 				ID:     "key-2",
 				Name:   "openai-db-key-2",
-				Value:  "sk-db-456",
+				Value:  *schemas.NewEnvVar("sk-db-456"),
 				Weight: 1,
 			},
 		},
@@ -1005,13 +1005,13 @@ func TestLoadConfig_Providers_Merge(t *testing.T) {
 				{
 					ID:     "key-1", // Same ID as DB - should be skipped
 					Name:   "openai-db-key-1",
-					Value:  "sk-different",
+					Value:  *schemas.NewEnvVar("sk-different"),
 					Weight: 1,
 				},
 				{
 					ID:     "key-3", // New key
 					Name:   "openai-file-key-3",
-					Value:  "sk-file-789",
+					Value:  *schemas.NewEnvVar("sk-file-789"),
 					Weight: 1,
 				},
 			},
@@ -1310,7 +1310,7 @@ func TestGenerateProviderConfigHash(t *testing.T) {
 	// Create a provider config
 	config1 := configstore.ProviderConfig{
 		Keys: []schemas.Key{
-			{ID: "key-1", Name: "test-key", Value: "sk-123", Weight: 1},
+			{ID: "key-1", Name: "test-key", Value: *schemas.NewEnvVar("sk-123"), Weight: 1},
 		},
 		NetworkConfig: &schemas.NetworkConfig{
 			BaseURL: "https://api.example.com",
@@ -1331,7 +1331,7 @@ func TestGenerateProviderConfigHash(t *testing.T) {
 	// Same config should produce same hash
 	config2 := configstore.ProviderConfig{
 		Keys: []schemas.Key{
-			{ID: "different-id", Name: "different-name", Value: "different-value", Weight: 2}, // Keys should NOT affect hash
+			{ID: "different-id", Name: "different-name", Value: *schemas.NewEnvVar("different-value"), Weight: 2}, // Keys should NOT affect hash
 		},
 		NetworkConfig: &schemas.NetworkConfig{
 			BaseURL: "https://api.example.com",
@@ -1351,7 +1351,7 @@ func TestGenerateProviderConfigHash(t *testing.T) {
 	// Different config should produce different hash
 	config3 := configstore.ProviderConfig{
 		Keys: []schemas.Key{
-			{ID: "key-1", Name: "test-key", Value: "sk-123", Weight: 1},
+			{ID: "key-1", Name: "test-key", Value: *schemas.NewEnvVar("sk-123"), Weight: 1},
 		},
 		NetworkConfig: &schemas.NetworkConfig{
 			BaseURL: "https://different-api.example.com", // Different base URL
@@ -1381,7 +1381,7 @@ func TestGenerateProviderConfigHash(t *testing.T) {
 	// Different SendBackRawResponse should produce different hash
 	config5 := configstore.ProviderConfig{
 		Keys: []schemas.Key{
-			{ID: "key-1", Name: "test-key", Value: "sk-123", Weight: 1},
+			{ID: "key-1", Name: "test-key", Value: *schemas.NewEnvVar("sk-123"), Weight: 1},
 		},
 		NetworkConfig: &schemas.NetworkConfig{
 			BaseURL: "https://api.example.com",
@@ -1401,7 +1401,7 @@ func TestGenerateProviderConfigHash(t *testing.T) {
 	// Different ConcurrencyAndBufferSize should produce different hash
 	config6 := configstore.ProviderConfig{
 		Keys: []schemas.Key{
-			{ID: "key-1", Name: "test-key", Value: "sk-123", Weight: 1},
+			{ID: "key-1", Name: "test-key", Value: *schemas.NewEnvVar("sk-123"), Weight: 1},
 		},
 		NetworkConfig: &schemas.NetworkConfig{
 			BaseURL: "https://api.example.com",
@@ -1425,7 +1425,7 @@ func TestGenerateProviderConfigHash(t *testing.T) {
 	// Different ProxyConfig should produce different hash
 	config7 := configstore.ProviderConfig{
 		Keys: []schemas.Key{
-			{ID: "key-1", Name: "test-key", Value: "sk-123", Weight: 1},
+			{ID: "key-1", Name: "test-key", Value: *schemas.NewEnvVar("sk-123"), Weight: 1},
 		},
 		NetworkConfig: &schemas.NetworkConfig{
 			BaseURL: "https://api.example.com",
@@ -1449,7 +1449,7 @@ func TestGenerateProviderConfigHash(t *testing.T) {
 	// Different CustomProviderConfig should produce different hash
 	config8 := configstore.ProviderConfig{
 		Keys: []schemas.Key{
-			{ID: "key-1", Name: "test-key", Value: "sk-123", Weight: 1},
+			{ID: "key-1", Name: "test-key", Value: *schemas.NewEnvVar("sk-123"), Weight: 1},
 		},
 		NetworkConfig: &schemas.NetworkConfig{
 			BaseURL: "https://api.example.com",
@@ -1481,7 +1481,7 @@ func TestGenerateKeyHash(t *testing.T) {
 	key1 := schemas.Key{
 		ID:     "key-1",
 		Name:   "test-key",
-		Value:  "sk-123",
+		Value:  *schemas.NewEnvVar("sk-123"),
 		Models: []string{"gpt-4", "gpt-3.5-turbo"},
 		Weight: 1.5,
 	}
@@ -1500,7 +1500,7 @@ func TestGenerateKeyHash(t *testing.T) {
 	key2 := schemas.Key{
 		ID:     "different-id", // Different ID - should be skipped
 		Name:   "test-key",
-		Value:  "sk-123",
+		Value:  *schemas.NewEnvVar("sk-123"),
 		Models: []string{"gpt-4", "gpt-3.5-turbo"},
 		Weight: 1.5,
 	}
@@ -1518,7 +1518,7 @@ func TestGenerateKeyHash(t *testing.T) {
 	key2b := schemas.Key{
 		ID:     "key-1",
 		Name:   "different-key-name", // Different name
-		Value:  "sk-123",
+		Value:  *schemas.NewEnvVar("sk-123"),
 		Models: []string{"gpt-4", "gpt-3.5-turbo"},
 		Weight: 1.5,
 	}
@@ -1536,7 +1536,7 @@ func TestGenerateKeyHash(t *testing.T) {
 	key3 := schemas.Key{
 		ID:     "key-1",
 		Name:   "test-key",
-		Value:  "sk-different", // Different value
+		Value:  *schemas.NewEnvVar("sk-different"), // Different value
 		Models: []string{"gpt-4", "gpt-3.5-turbo"},
 		Weight: 1.5,
 	}
@@ -1554,7 +1554,7 @@ func TestGenerateKeyHash(t *testing.T) {
 	key4 := schemas.Key{
 		ID:     "key-1",
 		Name:   "test-key",
-		Value:  "sk-123",
+		Value:  *schemas.NewEnvVar("sk-123"),
 		Models: []string{"gpt-4"}, // Different models
 		Weight: 1.5,
 	}
@@ -1572,7 +1572,7 @@ func TestGenerateKeyHash(t *testing.T) {
 	key5 := schemas.Key{
 		ID:     "key-1",
 		Name:   "test-key",
-		Value:  "sk-123",
+		Value:  *schemas.NewEnvVar("sk-123"),
 		Models: []string{"gpt-4", "gpt-3.5-turbo"},
 		Weight: 2.0, // Different weight
 	}
@@ -1591,13 +1591,13 @@ func TestGenerateKeyHash(t *testing.T) {
 	key6 := schemas.Key{
 		ID:     "key-1",
 		Name:   "test-key",
-		Value:  "sk-123",
+		Value:  *schemas.NewEnvVar("sk-123"),
 		Models: []string{"gpt-4", "gpt-3.5-turbo"},
 		Weight: 1.5,
 		AzureKeyConfig: &schemas.AzureKeyConfig{
-			Endpoint:    "https://my-azure.openai.azure.com",
+			Endpoint:    *schemas.NewEnvVar("https://my-azure.openai.azure.com"),
 			Deployments: map[string]string{"gpt-4": "gpt-4-deployment"},
-			APIVersion:  &apiVersion,
+			APIVersion:  schemas.NewEnvVar(apiVersion),
 		},
 	}
 
@@ -1614,13 +1614,13 @@ func TestGenerateKeyHash(t *testing.T) {
 	key6b := schemas.Key{
 		ID:     "key-1",
 		Name:   "test-key",
-		Value:  "sk-123",
+		Value:  *schemas.NewEnvVar("sk-123"),
 		Models: []string{"gpt-4", "gpt-3.5-turbo"},
 		Weight: 1.5,
 		AzureKeyConfig: &schemas.AzureKeyConfig{
-			Endpoint:    "https://different-azure.openai.azure.com", // Different endpoint
+			Endpoint:    *schemas.NewEnvVar("https://different-azure.openai.azure.com"), // Different endpoint
 			Deployments: map[string]string{"gpt-4": "gpt-4-deployment"},
-			APIVersion:  &apiVersion,
+			APIVersion:  schemas.NewEnvVar(apiVersion),
 		},
 	}
 
@@ -1637,14 +1637,14 @@ func TestGenerateKeyHash(t *testing.T) {
 	key7 := schemas.Key{
 		ID:     "key-1",
 		Name:   "test-key",
-		Value:  "sk-123",
+		Value:  *schemas.NewEnvVar("sk-123"),
 		Models: []string{"gpt-4", "gpt-3.5-turbo"},
 		Weight: 1.5,
 		VertexKeyConfig: &schemas.VertexKeyConfig{
-			ProjectID:       "my-project",
-			ProjectNumber:   "123456789",
-			Region:          "us-central1",
-			AuthCredentials: "service-account-json",
+			ProjectID:       *schemas.NewEnvVar("my-project"),
+			ProjectNumber:   *schemas.NewEnvVar("123456789"),
+			Region:          *schemas.NewEnvVar("us-central1"),
+			AuthCredentials: *schemas.NewEnvVar("service-account-json"),
 		},
 	}
 
@@ -1661,14 +1661,14 @@ func TestGenerateKeyHash(t *testing.T) {
 	key7b := schemas.Key{
 		ID:     "key-1",
 		Name:   "test-key",
-		Value:  "sk-123",
+		Value:  *schemas.NewEnvVar("sk-123"),
 		Models: []string{"gpt-4", "gpt-3.5-turbo"},
 		Weight: 1.5,
 		VertexKeyConfig: &schemas.VertexKeyConfig{
-			ProjectID:       "different-project", // Different project
-			ProjectNumber:   "123456789",
-			Region:          "us-central1",
-			AuthCredentials: "service-account-json",
+			ProjectID:       *schemas.NewEnvVar("different-project"), // Different project
+			ProjectNumber:   *schemas.NewEnvVar("123456789"),
+			Region:          *schemas.NewEnvVar("us-central1"),
+			AuthCredentials: *schemas.NewEnvVar("service-account-json"),
 		},
 	}
 
@@ -1686,13 +1686,13 @@ func TestGenerateKeyHash(t *testing.T) {
 	key8 := schemas.Key{
 		ID:     "key-1",
 		Name:   "test-key",
-		Value:  "sk-123",
+		Value:  *schemas.NewEnvVar("sk-123"),
 		Models: []string{"gpt-4", "gpt-3.5-turbo"},
 		Weight: 1.5,
 		BedrockKeyConfig: &schemas.BedrockKeyConfig{
-			AccessKey: "AKIAIOSFODNN7EXAMPLE",
-			SecretKey: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
-			Region:    &region,
+			AccessKey: *schemas.NewEnvVar("AKIAIOSFODNN7EXAMPLE"),
+			SecretKey: *schemas.NewEnvVar("wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"),
+			Region:    schemas.NewEnvVar(region),
 		},
 	}
 
@@ -1710,13 +1710,13 @@ func TestGenerateKeyHash(t *testing.T) {
 	key8b := schemas.Key{
 		ID:     "key-1",
 		Name:   "test-key",
-		Value:  "sk-123",
+		Value:  *schemas.NewEnvVar("sk-123"),
 		Models: []string{"gpt-4", "gpt-3.5-turbo"},
 		Weight: 1.5,
 		BedrockKeyConfig: &schemas.BedrockKeyConfig{
-			AccessKey: "AKIAIOSFODNN7EXAMPLE",
-			SecretKey: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
-			Region:    &differentRegion, // Different region
+			AccessKey: *schemas.NewEnvVar("AKIAIOSFODNN7EXAMPLE"),
+			SecretKey: *schemas.NewEnvVar("wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"),
+			Region:    schemas.NewEnvVar(differentRegion), // Different region
 		},
 	}
 
@@ -1737,7 +1737,7 @@ func TestProviderHashComparison_MatchingHash(t *testing.T) {
 	// Create a provider config (simulating what's in config.json)
 	fileConfig := configstore.ProviderConfig{
 		Keys: []schemas.Key{
-			{ID: "key-1", Name: "openai-key", Value: "sk-file-123", Weight: 1},
+			{ID: "key-1", Name: "openai-key", Value: *schemas.NewEnvVar("sk-file-123"), Weight: 1},
 		},
 		NetworkConfig: &schemas.NetworkConfig{
 			BaseURL: "https://api.openai.com",
@@ -1754,7 +1754,7 @@ func TestProviderHashComparison_MatchingHash(t *testing.T) {
 	// Create DB config with same hash (simulating unchanged config.json)
 	dbConfig := configstore.ProviderConfig{
 		Keys: []schemas.Key{
-			{ID: "key-1", Name: "openai-key", Value: "sk-db-different", Weight: 1}, // DB may have different key value (edited via dashboard)
+			{ID: "key-1", Name: "openai-key", Value: *schemas.NewEnvVar("sk-db-different"), Weight: 1}, // DB may have different key value (edited via dashboard)
 		},
 		NetworkConfig: &schemas.NetworkConfig{
 			BaseURL: "https://api.openai.com",
@@ -1778,7 +1778,7 @@ func TestProviderHashComparison_MatchingHash(t *testing.T) {
 	}
 
 	// Verify DB config is preserved (key value from DB, not file)
-	if existingCfg.Keys[0].Value != "sk-db-different" {
+	if existingCfg.Keys[0].Value != *schemas.NewEnvVar("sk-db-different") {
 		t.Errorf("Expected DB key value to be preserved, got %s", existingCfg.Keys[0].Value)
 	}
 }
@@ -1788,7 +1788,7 @@ func TestProviderHashComparison_DifferentHash(t *testing.T) {
 	// Create a provider config (simulating what's in config.json - CHANGED)
 	fileConfig := configstore.ProviderConfig{
 		Keys: []schemas.Key{
-			{ID: "key-1", Name: "openai-key", Value: "sk-file-123", Weight: 1},
+			{ID: "key-1", Name: "openai-key", Value: *schemas.NewEnvVar("sk-file-123"), Weight: 1},
 		},
 		NetworkConfig: &schemas.NetworkConfig{
 			BaseURL: "https://api.openai.com/v2", // Changed URL
@@ -1806,8 +1806,8 @@ func TestProviderHashComparison_DifferentHash(t *testing.T) {
 	// Create DB config with different hash (config.json was changed)
 	dbConfig := configstore.ProviderConfig{
 		Keys: []schemas.Key{
-			{ID: "key-1", Name: "openai-key", Value: "sk-db-123", Weight: 1},
-			{ID: "key-2", Name: "dashboard-added-key", Value: "sk-dashboard", Weight: 1}, // Key added via dashboard
+			{ID: "key-1", Name: "openai-key", Value: *schemas.NewEnvVar("sk-db-123"), Weight: 1},
+			{ID: "key-2", Name: "dashboard-added-key", Value: *schemas.NewEnvVar("sk-dashboard"), Weight: 1}, // Key added via dashboard
 		},
 		NetworkConfig: &schemas.NetworkConfig{
 			BaseURL: "https://api.openai.com", // Old URL
@@ -1895,7 +1895,7 @@ func TestProviderHashComparison_ProviderOnlyInDB(t *testing.T) {
 	// DB has a provider that was added via dashboard (not in config.json)
 	dbConfig := configstore.ProviderConfig{
 		Keys: []schemas.Key{
-			{ID: "key-1", Name: "dashboard-provider-key", Value: "sk-dashboard-123", Weight: 1},
+			{ID: "key-1", Name: "dashboard-provider-key", Value: *schemas.NewEnvVar("sk-dashboard-123"), Weight: 1},
 		},
 		NetworkConfig: &schemas.NetworkConfig{
 			BaseURL: "https://api.custom-provider.com",
@@ -1919,7 +1919,7 @@ func TestProviderHashComparison_ProviderOnlyInDB(t *testing.T) {
 	fileProviders := map[string]configstore.ProviderConfig{
 		"openai": {
 			Keys: []schemas.Key{
-				{ID: "key-1", Name: "openai-key", Value: "sk-openai-123", Weight: 1},
+				{ID: "key-1", Name: "openai-key", Value: *schemas.NewEnvVar("sk-openai-123"), Weight: 1},
 			},
 		},
 	}
@@ -1958,7 +1958,7 @@ func TestProviderHashComparison_RoundTrip(t *testing.T) {
 	// First load: config.json content
 	fileConfig := configstore.ProviderConfig{
 		Keys: []schemas.Key{
-			{ID: "key-1", Name: "openai-key", Value: "sk-original-123", Weight: 1},
+			{ID: "key-1", Name: "openai-key", Value: *schemas.NewEnvVar("sk-original-123"), Weight: 1},
 		},
 		NetworkConfig: &schemas.NetworkConfig{
 			BaseURL: "https://api.openai.com",
@@ -1981,7 +1981,7 @@ func TestProviderHashComparison_RoundTrip(t *testing.T) {
 	// Second load: same config.json (no changes)
 	secondFileConfig := configstore.ProviderConfig{
 		Keys: []schemas.Key{
-			{ID: "key-1", Name: "openai-key", Value: "sk-original-123", Weight: 1},
+			{ID: "key-1", Name: "openai-key", Value: *schemas.NewEnvVar("sk-original-123"), Weight: 1},
 		},
 		NetworkConfig: &schemas.NetworkConfig{
 			BaseURL: "https://api.openai.com",
@@ -2014,7 +2014,7 @@ func TestProviderHashComparison_DashboardEditThenSameFile(t *testing.T) {
 	// Initial file config
 	fileConfig := configstore.ProviderConfig{
 		Keys: []schemas.Key{
-			{ID: "key-1", Name: "openai-key", Value: "sk-original-123", Weight: 1},
+			{ID: "key-1", Name: "openai-key", Value: *schemas.NewEnvVar("sk-original-123"), Weight: 1},
 		},
 		NetworkConfig: &schemas.NetworkConfig{
 			BaseURL: "https://api.openai.com",
@@ -2028,7 +2028,7 @@ func TestProviderHashComparison_DashboardEditThenSameFile(t *testing.T) {
 	// Simulate: user edits key value via dashboard (but provider config hash stays same)
 	dbConfig := configstore.ProviderConfig{
 		Keys: []schemas.Key{
-			{ID: "key-1", Name: "openai-key", Value: "sk-dashboard-modified-456", Weight: 1}, // Modified via dashboard
+			{ID: "key-1", Name: "openai-key", Value: *schemas.NewEnvVar("sk-dashboard-modified-456"), Weight: 1}, // Modified via dashboard
 		},
 		NetworkConfig: &schemas.NetworkConfig{
 			BaseURL: "https://api.openai.com",
@@ -2044,7 +2044,7 @@ func TestProviderHashComparison_DashboardEditThenSameFile(t *testing.T) {
 	// Reload with same file config
 	reloadFileConfig := configstore.ProviderConfig{
 		Keys: []schemas.Key{
-			{ID: "key-1", Name: "openai-key", Value: "sk-original-123", Weight: 1},
+			{ID: "key-1", Name: "openai-key", Value: *schemas.NewEnvVar("sk-original-123"), Weight: 1},
 		},
 		NetworkConfig: &schemas.NetworkConfig{
 			BaseURL: "https://api.openai.com",
@@ -2064,7 +2064,7 @@ func TestProviderHashComparison_DashboardEditThenSameFile(t *testing.T) {
 	}
 
 	// Verify dashboard-modified key value is preserved
-	if existingCfg.Keys[0].Value != "sk-dashboard-modified-456" {
+	if existingCfg.Keys[0].Value != *schemas.NewEnvVar("sk-dashboard-modified-456") {
 		t.Errorf("Expected dashboard-modified key value to be preserved, got %s", existingCfg.Keys[0].Value)
 	}
 }
@@ -2073,7 +2073,7 @@ func TestProviderHashComparison_DashboardEditThenSameFile(t *testing.T) {
 func TestProviderHashComparison_OptionalFieldsPresence(t *testing.T) {
 	// Config with no optional fields
 	configNoOptional := configstore.ProviderConfig{
-		Keys:                []schemas.Key{{ID: "key-1", Name: "test", Value: "sk-123", Weight: 1}},
+		Keys:                []schemas.Key{{ID: "key-1", Name: "test", Value: *schemas.NewEnvVar("sk-123"), Weight: 1}},
 		SendBackRawResponse: false,
 	}
 
@@ -2084,7 +2084,7 @@ func TestProviderHashComparison_OptionalFieldsPresence(t *testing.T) {
 
 	// Config with NetworkConfig
 	configWithNetwork := configstore.ProviderConfig{
-		Keys: []schemas.Key{{ID: "key-1", Name: "test", Value: "sk-123", Weight: 1}},
+		Keys: []schemas.Key{{ID: "key-1", Name: "test", Value: *schemas.NewEnvVar("sk-123"), Weight: 1}},
 		NetworkConfig: &schemas.NetworkConfig{
 			BaseURL: "https://api.example.com",
 		},
@@ -2102,7 +2102,7 @@ func TestProviderHashComparison_OptionalFieldsPresence(t *testing.T) {
 
 	// Config with ProxyConfig
 	configWithProxy := configstore.ProviderConfig{
-		Keys: []schemas.Key{{ID: "key-1", Name: "test", Value: "sk-123", Weight: 1}},
+		Keys: []schemas.Key{{ID: "key-1", Name: "test", Value: *schemas.NewEnvVar("sk-123"), Weight: 1}},
 		ProxyConfig: &schemas.ProxyConfig{
 			Type: "http",
 			URL:  "http://proxy.example.com",
@@ -2121,7 +2121,7 @@ func TestProviderHashComparison_OptionalFieldsPresence(t *testing.T) {
 
 	// Config with ConcurrencyAndBufferSize
 	configWithConcurrency := configstore.ProviderConfig{
-		Keys: []schemas.Key{{ID: "key-1", Name: "test", Value: "sk-123", Weight: 1}},
+		Keys: []schemas.Key{{ID: "key-1", Name: "test", Value: *schemas.NewEnvVar("sk-123"), Weight: 1}},
 		ConcurrencyAndBufferSize: &schemas.ConcurrencyAndBufferSize{
 			Concurrency: 10,
 			BufferSize:  100,
@@ -2140,7 +2140,7 @@ func TestProviderHashComparison_OptionalFieldsPresence(t *testing.T) {
 
 	// Config with CustomProviderConfig
 	configWithCustom := configstore.ProviderConfig{
-		Keys: []schemas.Key{{ID: "key-1", Name: "test", Value: "sk-123", Weight: 1}},
+		Keys: []schemas.Key{{ID: "key-1", Name: "test", Value: *schemas.NewEnvVar("sk-123"), Weight: 1}},
 		CustomProviderConfig: &schemas.CustomProviderConfig{
 			BaseProviderType: "openai",
 		},
@@ -2158,7 +2158,7 @@ func TestProviderHashComparison_OptionalFieldsPresence(t *testing.T) {
 
 	// Config with SendBackRawResponse true vs false
 	configWithRawResponse := configstore.ProviderConfig{
-		Keys:                []schemas.Key{{ID: "key-1", Name: "test", Value: "sk-123", Weight: 1}},
+		Keys:                []schemas.Key{{ID: "key-1", Name: "test", Value: *schemas.NewEnvVar("sk-123"), Weight: 1}},
 		SendBackRawResponse: true,
 	}
 
@@ -2173,7 +2173,7 @@ func TestProviderHashComparison_OptionalFieldsPresence(t *testing.T) {
 
 	// Config with ALL optional fields
 	configAllFields := configstore.ProviderConfig{
-		Keys: []schemas.Key{{ID: "key-1", Name: "test", Value: "sk-123", Weight: 1}},
+		Keys: []schemas.Key{{ID: "key-1", Name: "test", Value: *schemas.NewEnvVar("sk-123"), Weight: 1}},
 		NetworkConfig: &schemas.NetworkConfig{
 			BaseURL: "https://api.example.com",
 		},
@@ -2222,7 +2222,7 @@ func TestKeyHashComparison_OptionalFieldsPresence(t *testing.T) {
 	keyBasic := schemas.Key{
 		ID:     "key-1",
 		Name:   "test-key",
-		Value:  "sk-123",
+		Value:  *schemas.NewEnvVar("sk-123"),
 		Weight: 1,
 	}
 
@@ -2232,7 +2232,7 @@ func TestKeyHashComparison_OptionalFieldsPresence(t *testing.T) {
 	keyWithModels := schemas.Key{
 		ID:     "key-1",
 		Name:   "test-key",
-		Value:  "sk-123",
+		Value:  *schemas.NewEnvVar("sk-123"),
 		Models: []string{"gpt-4"},
 		Weight: 1,
 	}
@@ -2247,7 +2247,7 @@ func TestKeyHashComparison_OptionalFieldsPresence(t *testing.T) {
 	keyEmptyModels := schemas.Key{
 		ID:     "key-1",
 		Name:   "test-key",
-		Value:  "sk-123",
+		Value:  *schemas.NewEnvVar("sk-123"),
 		Models: []string{},
 		Weight: 1,
 	}
@@ -2263,11 +2263,11 @@ func TestKeyHashComparison_OptionalFieldsPresence(t *testing.T) {
 	keyWithAzure := schemas.Key{
 		ID:     "key-1",
 		Name:   "test-key",
-		Value:  "sk-123",
+		Value:  *schemas.NewEnvVar("sk-123"),
 		Weight: 1,
 		AzureKeyConfig: &schemas.AzureKeyConfig{
-			Endpoint:   "https://myazure.openai.azure.com",
-			APIVersion: stringPtr("2024-02-01"),
+			Endpoint:   *schemas.NewEnvVar("https://myazure.openai.azure.com"),
+			APIVersion: schemas.NewEnvVar("2024-02-01"),
 		},
 	}
 
@@ -2281,11 +2281,11 @@ func TestKeyHashComparison_OptionalFieldsPresence(t *testing.T) {
 	keyWithVertex := schemas.Key{
 		ID:     "key-1",
 		Name:   "test-key",
-		Value:  "sk-123",
+		Value:  *schemas.NewEnvVar("sk-123"),
 		Weight: 1,
 		VertexKeyConfig: &schemas.VertexKeyConfig{
-			ProjectID: "my-project",
-			Region:    "us-central1",
+			ProjectID: *schemas.NewEnvVar("my-project"),
+			Region:    *schemas.NewEnvVar("us-central1"),
 		},
 	}
 
@@ -2299,12 +2299,12 @@ func TestKeyHashComparison_OptionalFieldsPresence(t *testing.T) {
 	keyWithBedrock := schemas.Key{
 		ID:     "key-1",
 		Name:   "test-key",
-		Value:  "sk-123",
+		Value:  *schemas.NewEnvVar("sk-123"),
 		Weight: 1,
 		BedrockKeyConfig: &schemas.BedrockKeyConfig{
-			AccessKey: "AKIA...",
-			SecretKey: "secret...",
-			Region:    stringPtr("us-east-1"),
+			AccessKey: *schemas.NewEnvVar("AKIA..."),
+			SecretKey: *schemas.NewEnvVar("secret..."),
+			Region:    schemas.NewEnvVar("us-east-1"),
 		},
 	}
 
@@ -2336,7 +2336,7 @@ func TestKeyHashComparison_OptionalFieldsPresence(t *testing.T) {
 func TestProviderHashComparison_FieldValueChanges(t *testing.T) {
 	// Base config
 	baseConfig := configstore.ProviderConfig{
-		Keys: []schemas.Key{{ID: "key-1", Name: "test", Value: "sk-123", Weight: 1}},
+		Keys: []schemas.Key{{ID: "key-1", Name: "test", Value: *schemas.NewEnvVar("sk-123"), Weight: 1}},
 		NetworkConfig: &schemas.NetworkConfig{
 			BaseURL: "https://api.example.com",
 		},
@@ -2347,7 +2347,7 @@ func TestProviderHashComparison_FieldValueChanges(t *testing.T) {
 
 	// Change BaseURL
 	configChangedURL := configstore.ProviderConfig{
-		Keys: []schemas.Key{{ID: "key-1", Name: "test", Value: "sk-123", Weight: 1}},
+		Keys: []schemas.Key{{ID: "key-1", Name: "test", Value: *schemas.NewEnvVar("sk-123"), Weight: 1}},
 		NetworkConfig: &schemas.NetworkConfig{
 			BaseURL: "https://api.different.com", // Changed
 		},
@@ -2362,7 +2362,7 @@ func TestProviderHashComparison_FieldValueChanges(t *testing.T) {
 
 	// Add extra headers
 	configWithHeaders := configstore.ProviderConfig{
-		Keys: []schemas.Key{{ID: "key-1", Name: "test", Value: "sk-123", Weight: 1}},
+		Keys: []schemas.Key{{ID: "key-1", Name: "test", Value: *schemas.NewEnvVar("sk-123"), Weight: 1}},
 		NetworkConfig: &schemas.NetworkConfig{
 			BaseURL: "https://api.example.com",
 			ExtraHeaders: map[string]string{
@@ -2380,7 +2380,7 @@ func TestProviderHashComparison_FieldValueChanges(t *testing.T) {
 
 	// Change concurrency values
 	configWithConc1 := configstore.ProviderConfig{
-		Keys: []schemas.Key{{ID: "key-1", Name: "test", Value: "sk-123", Weight: 1}},
+		Keys: []schemas.Key{{ID: "key-1", Name: "test", Value: *schemas.NewEnvVar("sk-123"), Weight: 1}},
 		ConcurrencyAndBufferSize: &schemas.ConcurrencyAndBufferSize{
 			Concurrency: 10,
 			BufferSize:  100,
@@ -2390,7 +2390,7 @@ func TestProviderHashComparison_FieldValueChanges(t *testing.T) {
 	hashConc1, _ := configWithConc1.GenerateConfigHash("openai")
 
 	configWithConc2 := configstore.ProviderConfig{
-		Keys: []schemas.Key{{ID: "key-1", Name: "test", Value: "sk-123", Weight: 1}},
+		Keys: []schemas.Key{{ID: "key-1", Name: "test", Value: *schemas.NewEnvVar("sk-123"), Weight: 1}},
 		ConcurrencyAndBufferSize: &schemas.ConcurrencyAndBufferSize{
 			Concurrency: 20, // Changed
 			BufferSize:  100,
@@ -2413,7 +2413,7 @@ func stringPtr(s string) *string {
 func TestProviderHashComparison_FieldRemoved(t *testing.T) {
 	// Original config with all fields
 	originalConfig := configstore.ProviderConfig{
-		Keys: []schemas.Key{{ID: "key-1", Name: "test", Value: "sk-123", Weight: 1}},
+		Keys: []schemas.Key{{ID: "key-1", Name: "test", Value: *schemas.NewEnvVar("sk-123"), Weight: 1}},
 		NetworkConfig: &schemas.NetworkConfig{
 			BaseURL: "https://api.example.com",
 			ExtraHeaders: map[string]string{
@@ -2435,7 +2435,7 @@ func TestProviderHashComparison_FieldRemoved(t *testing.T) {
 
 	// NetworkConfig removed
 	configNoNetwork := configstore.ProviderConfig{
-		Keys: []schemas.Key{{ID: "key-1", Name: "test", Value: "sk-123", Weight: 1}},
+		Keys: []schemas.Key{{ID: "key-1", Name: "test", Value: *schemas.NewEnvVar("sk-123"), Weight: 1}},
 		// NetworkConfig: nil (removed)
 		ConcurrencyAndBufferSize: &schemas.ConcurrencyAndBufferSize{
 			Concurrency: 10,
@@ -2456,7 +2456,7 @@ func TestProviderHashComparison_FieldRemoved(t *testing.T) {
 
 	// ConcurrencyAndBufferSize removed
 	configNoConcurrency := configstore.ProviderConfig{
-		Keys: []schemas.Key{{ID: "key-1", Name: "test", Value: "sk-123", Weight: 1}},
+		Keys: []schemas.Key{{ID: "key-1", Name: "test", Value: *schemas.NewEnvVar("sk-123"), Weight: 1}},
 		NetworkConfig: &schemas.NetworkConfig{
 			BaseURL: "https://api.example.com",
 			ExtraHeaders: map[string]string{
@@ -2479,7 +2479,7 @@ func TestProviderHashComparison_FieldRemoved(t *testing.T) {
 
 	// ProxyConfig removed
 	configNoProxy := configstore.ProviderConfig{
-		Keys: []schemas.Key{{ID: "key-1", Name: "test", Value: "sk-123", Weight: 1}},
+		Keys: []schemas.Key{{ID: "key-1", Name: "test", Value: *schemas.NewEnvVar("sk-123"), Weight: 1}},
 		NetworkConfig: &schemas.NetworkConfig{
 			BaseURL: "https://api.example.com",
 			ExtraHeaders: map[string]string{
@@ -2502,7 +2502,7 @@ func TestProviderHashComparison_FieldRemoved(t *testing.T) {
 
 	// SendBackRawResponse changed to false
 	configNoRawResponse := configstore.ProviderConfig{
-		Keys: []schemas.Key{{ID: "key-1", Name: "test", Value: "sk-123", Weight: 1}},
+		Keys: []schemas.Key{{ID: "key-1", Name: "test", Value: *schemas.NewEnvVar("sk-123"), Weight: 1}},
 		NetworkConfig: &schemas.NetworkConfig{
 			BaseURL: "https://api.example.com",
 			ExtraHeaders: map[string]string{
@@ -2528,7 +2528,7 @@ func TestProviderHashComparison_FieldRemoved(t *testing.T) {
 
 	// ExtraHeaders removed from NetworkConfig
 	configNoHeaders := configstore.ProviderConfig{
-		Keys: []schemas.Key{{ID: "key-1", Name: "test", Value: "sk-123", Weight: 1}},
+		Keys: []schemas.Key{{ID: "key-1", Name: "test", Value: *schemas.NewEnvVar("sk-123"), Weight: 1}},
 		NetworkConfig: &schemas.NetworkConfig{
 			BaseURL: "https://api.example.com",
 			// ExtraHeaders removed
@@ -2552,7 +2552,7 @@ func TestProviderHashComparison_FieldRemoved(t *testing.T) {
 
 	// All optional fields removed
 	configMinimal := configstore.ProviderConfig{
-		Keys:                []schemas.Key{{ID: "key-1", Name: "test", Value: "sk-123", Weight: 1}},
+		Keys:                []schemas.Key{{ID: "key-1", Name: "test", Value: *schemas.NewEnvVar("sk-123"), Weight: 1}},
 		SendBackRawResponse: false,
 	}
 
@@ -2569,12 +2569,12 @@ func TestKeyHashComparison_FieldRemoved(t *testing.T) {
 	originalKey := schemas.Key{
 		ID:     "key-1",
 		Name:   "test-key",
-		Value:  "sk-123",
+		Value:  *schemas.NewEnvVar("sk-123"),
 		Models: []string{"gpt-4", "gpt-3.5-turbo"},
 		Weight: 1.5,
 		AzureKeyConfig: &schemas.AzureKeyConfig{
-			Endpoint:   "https://myazure.openai.azure.com",
-			APIVersion: stringPtr("2024-02-01"),
+			Endpoint:   *schemas.NewEnvVar("https://myazure.openai.azure.com"),
+			APIVersion: schemas.NewEnvVar("2024-02-01"),
 		},
 	}
 
@@ -2584,12 +2584,12 @@ func TestKeyHashComparison_FieldRemoved(t *testing.T) {
 	keyNoModels := schemas.Key{
 		ID:    "key-1",
 		Name:  "test-key",
-		Value: "sk-123",
+		Value: *schemas.NewEnvVar("sk-123"),
 		// Models: nil (removed)
 		Weight: 1.5,
 		AzureKeyConfig: &schemas.AzureKeyConfig{
-			Endpoint:   "https://myazure.openai.azure.com",
-			APIVersion: stringPtr("2024-02-01"),
+			Endpoint:   *schemas.NewEnvVar("https://myazure.openai.azure.com"),
+			APIVersion: schemas.NewEnvVar("2024-02-01"),
 		},
 	}
 
@@ -2603,7 +2603,7 @@ func TestKeyHashComparison_FieldRemoved(t *testing.T) {
 	keyNoAzure := schemas.Key{
 		ID:     "key-1",
 		Name:   "test-key",
-		Value:  "sk-123",
+		Value:  *schemas.NewEnvVar("sk-123"),
 		Models: []string{"gpt-4", "gpt-3.5-turbo"},
 		Weight: 1.5,
 		// AzureKeyConfig: nil (removed)
@@ -2619,12 +2619,12 @@ func TestKeyHashComparison_FieldRemoved(t *testing.T) {
 	keyDifferentWeight := schemas.Key{
 		ID:     "key-1",
 		Name:   "test-key",
-		Value:  "sk-123",
+		Value:  *schemas.NewEnvVar("sk-123"),
 		Models: []string{"gpt-4", "gpt-3.5-turbo"},
 		Weight: 1.0, // Changed from 1.5
 		AzureKeyConfig: &schemas.AzureKeyConfig{
-			Endpoint:   "https://myazure.openai.azure.com",
-			APIVersion: stringPtr("2024-02-01"),
+			Endpoint:   *schemas.NewEnvVar("https://myazure.openai.azure.com"),
+			APIVersion: schemas.NewEnvVar("2024-02-01"),
 		},
 	}
 
@@ -2638,12 +2638,12 @@ func TestKeyHashComparison_FieldRemoved(t *testing.T) {
 	keyFewerModels := schemas.Key{
 		ID:     "key-1",
 		Name:   "test-key",
-		Value:  "sk-123",
+		Value:  *schemas.NewEnvVar("sk-123"),
 		Models: []string{"gpt-4"}, // gpt-3.5-turbo removed
 		Weight: 1.5,
 		AzureKeyConfig: &schemas.AzureKeyConfig{
-			Endpoint:   "https://myazure.openai.azure.com",
-			APIVersion: stringPtr("2024-02-01"),
+			Endpoint:   *schemas.NewEnvVar("https://myazure.openai.azure.com"),
+			APIVersion: schemas.NewEnvVar("2024-02-01"),
 		},
 	}
 
@@ -2657,12 +2657,12 @@ func TestKeyHashComparison_FieldRemoved(t *testing.T) {
 	keyDifferentEndpoint := schemas.Key{
 		ID:     "key-1",
 		Name:   "test-key",
-		Value:  "sk-123",
+		Value:  *schemas.NewEnvVar("sk-123"),
 		Models: []string{"gpt-4", "gpt-3.5-turbo"},
 		Weight: 1.5,
 		AzureKeyConfig: &schemas.AzureKeyConfig{
-			Endpoint:   "https://different.openai.azure.com", // Changed
-			APIVersion: stringPtr("2024-02-01"),
+			Endpoint:   *schemas.NewEnvVar("https://different.openai.azure.com"), // Changed
+			APIVersion: schemas.NewEnvVar("2024-02-01"),
 		},
 	}
 
@@ -2676,11 +2676,11 @@ func TestKeyHashComparison_FieldRemoved(t *testing.T) {
 	keyNoAPIVersion := schemas.Key{
 		ID:     "key-1",
 		Name:   "test-key",
-		Value:  "sk-123",
+		Value:  *schemas.NewEnvVar("sk-123"),
 		Models: []string{"gpt-4", "gpt-3.5-turbo"},
 		Weight: 1.5,
 		AzureKeyConfig: &schemas.AzureKeyConfig{
-			Endpoint: "https://myazure.openai.azure.com",
+			Endpoint: *schemas.NewEnvVar("https://myazure.openai.azure.com"),
 			// APIVersion: nil (removed)
 		},
 	}
@@ -2696,7 +2696,7 @@ func TestKeyHashComparison_FieldRemoved(t *testing.T) {
 func TestProviderHashComparison_PartialFieldChanges(t *testing.T) {
 	// Base config
 	baseConfig := configstore.ProviderConfig{
-		Keys: []schemas.Key{{ID: "key-1", Name: "test", Value: "sk-123", Weight: 1}},
+		Keys: []schemas.Key{{ID: "key-1", Name: "test", Value: *schemas.NewEnvVar("sk-123"), Weight: 1}},
 		NetworkConfig: &schemas.NetworkConfig{
 			BaseURL:                        "https://api.example.com",
 			DefaultRequestTimeoutInSeconds: 30,
@@ -2708,7 +2708,7 @@ func TestProviderHashComparison_PartialFieldChanges(t *testing.T) {
 
 	// Timeout set to 0 (default/removed)
 	configNoTimeout := configstore.ProviderConfig{
-		Keys: []schemas.Key{{ID: "key-1", Name: "test", Value: "sk-123", Weight: 1}},
+		Keys: []schemas.Key{{ID: "key-1", Name: "test", Value: *schemas.NewEnvVar("sk-123"), Weight: 1}},
 		NetworkConfig: &schemas.NetworkConfig{
 			BaseURL:                        "https://api.example.com",
 			DefaultRequestTimeoutInSeconds: 0, // Removed/default
@@ -2724,7 +2724,7 @@ func TestProviderHashComparison_PartialFieldChanges(t *testing.T) {
 
 	// MaxRetries set to 0 (default/removed)
 	configNoRetries := configstore.ProviderConfig{
-		Keys: []schemas.Key{{ID: "key-1", Name: "test", Value: "sk-123", Weight: 1}},
+		Keys: []schemas.Key{{ID: "key-1", Name: "test", Value: *schemas.NewEnvVar("sk-123"), Weight: 1}},
 		NetworkConfig: &schemas.NetworkConfig{
 			BaseURL:                        "https://api.example.com",
 			DefaultRequestTimeoutInSeconds: 30,
@@ -2740,7 +2740,7 @@ func TestProviderHashComparison_PartialFieldChanges(t *testing.T) {
 
 	// Timeout value changed
 	configDifferentTimeout := configstore.ProviderConfig{
-		Keys: []schemas.Key{{ID: "key-1", Name: "test", Value: "sk-123", Weight: 1}},
+		Keys: []schemas.Key{{ID: "key-1", Name: "test", Value: *schemas.NewEnvVar("sk-123"), Weight: 1}},
 		NetworkConfig: &schemas.NetworkConfig{
 			BaseURL:                        "https://api.example.com",
 			DefaultRequestTimeoutInSeconds: 60, // Changed from 30
@@ -2759,7 +2759,7 @@ func TestProviderHashComparison_PartialFieldChanges(t *testing.T) {
 func TestProviderHashComparison_FullLifecycle(t *testing.T) {
 	// === STEP 1: Initial state - provider exists in DB from previous config.json ===
 	initialConfig := configstore.ProviderConfig{
-		Keys: []schemas.Key{{ID: "key-1", Name: "openai-key", Value: "sk-initial-123", Weight: 1}},
+		Keys: []schemas.Key{{ID: "key-1", Name: "openai-key", Value: *schemas.NewEnvVar("sk-initial-123"), Weight: 1}},
 		NetworkConfig: &schemas.NetworkConfig{
 			BaseURL: "https://api.openai.com/v1",
 		},
@@ -2778,7 +2778,7 @@ func TestProviderHashComparison_FullLifecycle(t *testing.T) {
 
 	// === STEP 2: New config.json comes with changes ===
 	newFileConfig := configstore.ProviderConfig{
-		Keys: []schemas.Key{{ID: "key-1", Name: "openai-key", Value: "sk-new-456", Weight: 1}},
+		Keys: []schemas.Key{{ID: "key-1", Name: "openai-key", Value: *schemas.NewEnvVar("sk-new-456"), Weight: 1}},
 		NetworkConfig: &schemas.NetworkConfig{
 			BaseURL:    "https://api.openai.com/v2", // Changed!
 			MaxRetries: 5,                           // Added!
@@ -2819,7 +2819,7 @@ func TestProviderHashComparison_FullLifecycle(t *testing.T) {
 
 	// === STEP 4: Same config.json loaded again - should NOT update ===
 	sameFileConfig := configstore.ProviderConfig{
-		Keys: []schemas.Key{{ID: "key-1", Name: "openai-key", Value: "sk-new-456", Weight: 1}},
+		Keys: []schemas.Key{{ID: "key-1", Name: "openai-key", Value: *schemas.NewEnvVar("sk-new-456"), Weight: 1}},
 		NetworkConfig: &schemas.NetworkConfig{
 			BaseURL:    "https://api.openai.com/v2",
 			MaxRetries: 5,
@@ -2867,7 +2867,7 @@ func TestProviderHashComparison_MultipleUpdates(t *testing.T) {
 
 	// === Round 1: Initial config ===
 	config1 := configstore.ProviderConfig{
-		Keys: []schemas.Key{{ID: "key-1", Name: "key", Value: "sk-v1", Weight: 1}},
+		Keys: []schemas.Key{{ID: "key-1", Name: "key", Value: *schemas.NewEnvVar("sk-v1"), Weight: 1}},
 		NetworkConfig: &schemas.NetworkConfig{
 			BaseURL: "https://api.v1.com",
 		},
@@ -2884,7 +2884,7 @@ func TestProviderHashComparison_MultipleUpdates(t *testing.T) {
 
 	// === Round 2: Update config.json ===
 	config2 := configstore.ProviderConfig{
-		Keys: []schemas.Key{{ID: "key-1", Name: "key", Value: "sk-v2", Weight: 1}},
+		Keys: []schemas.Key{{ID: "key-1", Name: "key", Value: *schemas.NewEnvVar("sk-v2"), Weight: 1}},
 		NetworkConfig: &schemas.NetworkConfig{
 			BaseURL: "https://api.v2.com", // Changed
 		},
@@ -2904,7 +2904,7 @@ func TestProviderHashComparison_MultipleUpdates(t *testing.T) {
 
 	// === Round 3: Another update ===
 	config3 := configstore.ProviderConfig{
-		Keys: []schemas.Key{{ID: "key-1", Name: "key", Value: "sk-v3", Weight: 1}},
+		Keys: []schemas.Key{{ID: "key-1", Name: "key", Value: *schemas.NewEnvVar("sk-v3"), Weight: 1}},
 		NetworkConfig: &schemas.NetworkConfig{
 			BaseURL:    "https://api.v3.com", // Changed again
 			MaxRetries: 3,                    // Added
@@ -2926,7 +2926,7 @@ func TestProviderHashComparison_MultipleUpdates(t *testing.T) {
 
 	// === Round 4: Same as Round 3 (no change) ===
 	config4 := configstore.ProviderConfig{
-		Keys: []schemas.Key{{ID: "key-1", Name: "key", Value: "sk-v3", Weight: 1}},
+		Keys: []schemas.Key{{ID: "key-1", Name: "key", Value: *schemas.NewEnvVar("sk-v3"), Weight: 1}},
 		NetworkConfig: &schemas.NetworkConfig{
 			BaseURL:    "https://api.v3.com",
 			MaxRetries: 3,
@@ -2945,7 +2945,7 @@ func TestProviderHashComparison_MultipleUpdates(t *testing.T) {
 
 	// === Round 5: Revert to Round 1 config ===
 	config5 := configstore.ProviderConfig{
-		Keys: []schemas.Key{{ID: "key-1", Name: "key", Value: "sk-v1", Weight: 1}},
+		Keys: []schemas.Key{{ID: "key-1", Name: "key", Value: *schemas.NewEnvVar("sk-v1"), Weight: 1}},
 		NetworkConfig: &schemas.NetworkConfig{
 			BaseURL: "https://api.v1.com",
 		},
@@ -2986,7 +2986,7 @@ func TestProviderHashComparison_ProviderChangedKeysUnchanged(t *testing.T) {
 	originalKey := schemas.Key{
 		ID:     "key-1",
 		Name:   "openai-key",
-		Value:  "sk-original-123",
+		Value:  *schemas.NewEnvVar("sk-original-123"),
 		Models: []string{"gpt-4", "gpt-3.5-turbo"},
 		Weight: 1.5,
 	}
@@ -3010,7 +3010,7 @@ func TestProviderHashComparison_ProviderChangedKeysUnchanged(t *testing.T) {
 	sameKey := schemas.Key{
 		ID:     "key-1",
 		Name:   "openai-key",
-		Value:  "sk-original-123",                  // SAME
+		Value:  *schemas.NewEnvVar("sk-original-123"),                  // SAME
 		Models: []string{"gpt-4", "gpt-3.5-turbo"}, // SAME
 		Weight: 1.5,                                // SAME
 	}
@@ -3058,7 +3058,7 @@ func TestProviderHashComparison_ProviderChangedKeysUnchanged(t *testing.T) {
 	if len(updatedConfig.Keys) != 1 {
 		t.Errorf("Expected 1 key, got %d", len(updatedConfig.Keys))
 	}
-	if updatedConfig.Keys[0].Value != "sk-original-123" {
+	if updatedConfig.Keys[0].Value.GetValue() != "sk-original-123" {
 		t.Errorf("Expected key value to be preserved, got %s", updatedConfig.Keys[0].Value)
 	}
 	if len(updatedConfig.Keys[0].Models) != 2 {
@@ -3085,7 +3085,7 @@ func TestProviderHashComparison_KeysChangedProviderUnchanged(t *testing.T) {
 	originalKey := schemas.Key{
 		ID:     "key-1",
 		Name:   "openai-key",
-		Value:  "sk-original-123",
+		Value:  *schemas.NewEnvVar("sk-original-123"),
 		Models: []string{"gpt-4"},
 		Weight: 1.0,
 	}
@@ -3109,7 +3109,7 @@ func TestProviderHashComparison_KeysChangedProviderUnchanged(t *testing.T) {
 	changedKey := schemas.Key{
 		ID:     "key-1",
 		Name:   "openai-key",
-		Value:  "sk-new-456",                             // CHANGED!
+		Value:  *schemas.NewEnvVar("sk-new-456"),                             // CHANGED!
 		Models: []string{"gpt-4", "gpt-3.5-turbo", "o1"}, // CHANGED!
 		Weight: 2.0,                                      // CHANGED!
 	}
@@ -3168,7 +3168,7 @@ func TestProviderHashComparison_KeysChangedProviderUnchanged(t *testing.T) {
 	if len(updatedConfig.Keys) != 1 {
 		t.Errorf("Expected 1 key, got %d", len(updatedConfig.Keys))
 	}
-	if updatedConfig.Keys[0].Value != "sk-new-456" {
+	if updatedConfig.Keys[0].Value.GetValue() != "sk-new-456" {
 		t.Errorf("Expected key value to be updated, got %s", updatedConfig.Keys[0].Value)
 	}
 	if len(updatedConfig.Keys[0].Models) != 3 {
@@ -3187,7 +3187,7 @@ func TestProviderHashComparison_BothChangedIndependently(t *testing.T) {
 	originalKey := schemas.Key{
 		ID:     "key-1",
 		Name:   "openai-key",
-		Value:  "sk-original-123",
+		Value:  *schemas.NewEnvVar("sk-original-123"),
 		Models: []string{"gpt-4"},
 		Weight: 1.0,
 	}
@@ -3209,7 +3209,7 @@ func TestProviderHashComparison_BothChangedIndependently(t *testing.T) {
 	changedKey := schemas.Key{
 		ID:     "key-1",
 		Name:   "openai-key",
-		Value:  "sk-new-456",            // CHANGED
+		Value:  *schemas.NewEnvVar("sk-new-456"),            // CHANGED
 		Models: []string{"gpt-4", "o1"}, // CHANGED
 		Weight: 2.0,                     // CHANGED
 	}
@@ -3252,7 +3252,7 @@ func TestProviderHashComparison_BothChangedIndependently(t *testing.T) {
 	if !updatedConfig.SendBackRawResponse {
 		t.Error("Expected SendBackRawResponse to be updated")
 	}
-	if updatedConfig.Keys[0].Value != "sk-new-456" {
+	if updatedConfig.Keys[0].Value.GetValue() != "sk-new-456" {
 		t.Error("Expected key value to be updated")
 	}
 	if updatedConfig.Keys[0].Weight != 2.0 {
@@ -3268,7 +3268,7 @@ func TestProviderHashComparison_NeitherChanged(t *testing.T) {
 	originalKey := schemas.Key{
 		ID:     "key-1",
 		Name:   "openai-key",
-		Value:  "sk-original-123",
+		Value:  *schemas.NewEnvVar("sk-original-123"),
 		Models: []string{"gpt-4"},
 		Weight: 1.0,
 	}
@@ -3291,7 +3291,7 @@ func TestProviderHashComparison_NeitherChanged(t *testing.T) {
 	sameKey := schemas.Key{
 		ID:     "key-1",
 		Name:   "openai-key",
-		Value:  "sk-original-123", // SAME
+		Value:  *schemas.NewEnvVar("sk-original-123"), // SAME
 		Models: []string{"gpt-4"}, // SAME
 		Weight: 1.0,               // SAME
 	}
@@ -3339,7 +3339,7 @@ func TestKeyLevelSync_ProviderHashMatch_SingleKeyChanged(t *testing.T) {
 	dbKey := schemas.Key{
 		ID:     "key-1",
 		Name:   "openai-key",
-		Value:  "sk-old-value",
+		Value:  *schemas.NewEnvVar("sk-old-value"),
 		Models: []string{"gpt-4"},
 		Weight: 1.0,
 	}
@@ -3361,7 +3361,7 @@ func TestKeyLevelSync_ProviderHashMatch_SingleKeyChanged(t *testing.T) {
 	fileKey := schemas.Key{
 		ID:     "key-1",
 		Name:   "openai-key",
-		Value:  "sk-new-value",                   // CHANGED
+		Value:  *schemas.NewEnvVar("sk-new-value"),                   // CHANGED
 		Models: []string{"gpt-4", "gpt-4-turbo"}, // CHANGED
 		Weight: 2.0,                              // CHANGED
 	}
@@ -3436,7 +3436,7 @@ func TestKeyLevelSync_ProviderHashMatch_SingleKeyChanged(t *testing.T) {
 	if mergedKey.ID != "key-1" {
 		t.Errorf("Expected key ID to be preserved, got %s", mergedKey.ID)
 	}
-	if mergedKey.Value != "sk-new-value" {
+	if mergedKey.Value.GetValue() != "sk-new-value" {
 		t.Errorf("Expected key value from file, got %s", mergedKey.Value)
 	}
 	if len(mergedKey.Models) != 2 || mergedKey.Models[1] != "gpt-4-turbo" {
@@ -3456,7 +3456,7 @@ func TestKeyLevelSync_ProviderHashMatch_NewKeyInFile(t *testing.T) {
 	dbKey := schemas.Key{
 		ID:     "key-1",
 		Name:   "openai-key-1",
-		Value:  "sk-key-1",
+		Value:  *schemas.NewEnvVar("sk-key-1"),
 		Models: []string{"gpt-4"},
 		Weight: 1.0,
 	}
@@ -3474,14 +3474,14 @@ func TestKeyLevelSync_ProviderHashMatch_NewKeyInFile(t *testing.T) {
 	fileKey1 := schemas.Key{
 		ID:     "key-1",
 		Name:   "openai-key-1",
-		Value:  "sk-key-1",        // SAME
+		Value:  *schemas.NewEnvVar("sk-key-1"),        // SAME
 		Models: []string{"gpt-4"}, // SAME
 		Weight: 1.0,               // SAME
 	}
 	newFileKey := schemas.Key{
 		ID:     "key-2",
 		Name:   "openai-key-2", // NEW KEY
-		Value:  "sk-key-2",
+		Value:  *schemas.NewEnvVar("sk-key-2"),
 		Models: []string{"gpt-3.5-turbo"},
 		Weight: 1.0,
 	}
@@ -3555,7 +3555,7 @@ func TestKeyLevelSync_ProviderHashMatch_NewKeyInFile(t *testing.T) {
 		}
 		if k.Name == "openai-key-2" {
 			foundNew = true
-			if k.Value != "sk-key-2" {
+			if k.Value.GetValue() != "sk-key-2" {
 				t.Error("Expected new key value from file")
 			}
 		}
@@ -3578,14 +3578,14 @@ func TestKeyLevelSync_ProviderHashMatch_KeyOnlyInDB(t *testing.T) {
 	dbKey1 := schemas.Key{
 		ID:     "key-1",
 		Name:   "openai-key-1",
-		Value:  "sk-key-1",
+		Value:  *schemas.NewEnvVar("sk-key-1"),
 		Models: []string{"gpt-4"},
 		Weight: 1.0,
 	}
 	dashboardKey := schemas.Key{
 		ID:     "key-dashboard",
 		Name:   "dashboard-added-key", // Added via dashboard, NOT in config.json
-		Value:  "sk-dashboard-key",
+		Value:  *schemas.NewEnvVar("sk-dashboard-key"),
 		Models: []string{"gpt-4", "o1"},
 		Weight: 2.0,
 	}
@@ -3603,7 +3603,7 @@ func TestKeyLevelSync_ProviderHashMatch_KeyOnlyInDB(t *testing.T) {
 	fileKey1 := schemas.Key{
 		ID:     "key-1",
 		Name:   "openai-key-1",
-		Value:  "sk-key-1",        // SAME
+		Value:  *schemas.NewEnvVar("sk-key-1"),        // SAME
 		Models: []string{"gpt-4"}, // SAME
 		Weight: 1.0,               // SAME
 	}
@@ -3673,7 +3673,7 @@ func TestKeyLevelSync_ProviderHashMatch_KeyOnlyInDB(t *testing.T) {
 			if k.ID != "key-dashboard" {
 				t.Error("Expected dashboard key ID to be preserved")
 			}
-			if k.Value != "sk-dashboard-key" {
+			if k.Value.GetValue() != "sk-dashboard-key" {
 				t.Error("Expected dashboard key value to be preserved")
 			}
 		}
@@ -3696,21 +3696,21 @@ func TestKeyLevelSync_ProviderHashMatch_MixedScenario(t *testing.T) {
 	unchangedKey := schemas.Key{
 		ID:     "key-unchanged",
 		Name:   "unchanged-key",
-		Value:  "sk-unchanged",
+		Value:  *schemas.NewEnvVar("sk-unchanged"),
 		Models: []string{"gpt-4"},
 		Weight: 1.0,
 	}
 	changedKey := schemas.Key{
 		ID:     "key-changed",
 		Name:   "changed-key",
-		Value:  "sk-old-value",
+		Value:  *schemas.NewEnvVar("sk-old-value"),
 		Models: []string{"gpt-4"},
 		Weight: 1.0,
 	}
 	dashboardKey := schemas.Key{
 		ID:     "key-dashboard",
 		Name:   "dashboard-key",
-		Value:  "sk-dashboard",
+		Value:  *schemas.NewEnvVar("sk-dashboard"),
 		Models: []string{"o1"},
 		Weight: 3.0,
 	}
@@ -3728,21 +3728,21 @@ func TestKeyLevelSync_ProviderHashMatch_MixedScenario(t *testing.T) {
 	fileUnchangedKey := schemas.Key{
 		ID:     "key-unchanged",
 		Name:   "unchanged-key",
-		Value:  "sk-unchanged",    // SAME
+		Value:  *schemas.NewEnvVar("sk-unchanged"),    // SAME
 		Models: []string{"gpt-4"}, // SAME
 		Weight: 1.0,               // SAME
 	}
 	fileChangedKey := schemas.Key{
 		ID:     "key-changed",
 		Name:   "changed-key",
-		Value:  "sk-NEW-value",                   // CHANGED
+		Value:  *schemas.NewEnvVar("sk-NEW-value"),                   // CHANGED
 		Models: []string{"gpt-4", "gpt-4-turbo"}, // CHANGED
 		Weight: 2.0,                              // CHANGED
 	}
 	newFileKey := schemas.Key{
 		ID:     "key-new",
 		Name:   "new-file-key", // NEW - not in DB
-		Value:  "sk-new-from-file",
+		Value:  *schemas.NewEnvVar("sk-new-from-file"),
 		Models: []string{"gpt-3.5-turbo"},
 		Weight: 1.0,
 	}
@@ -3814,7 +3814,7 @@ func TestKeyLevelSync_ProviderHashMatch_MixedScenario(t *testing.T) {
 	if k, ok := keysByName["unchanged-key"]; !ok {
 		t.Error("Missing unchanged-key")
 	} else {
-		if k.Value != "sk-unchanged" {
+		if k.Value.GetValue() != "sk-unchanged" {
 			t.Errorf("unchanged-key: expected original value, got %s", k.Value)
 		}
 		if k.ID != "key-unchanged" {
@@ -3826,7 +3826,7 @@ func TestKeyLevelSync_ProviderHashMatch_MixedScenario(t *testing.T) {
 	if k, ok := keysByName["changed-key"]; !ok {
 		t.Error("Missing changed-key")
 	} else {
-		if k.Value != "sk-NEW-value" {
+		if k.Value.GetValue() != "sk-NEW-value" {
 			t.Errorf("changed-key: expected new value, got %s", k.Value)
 		}
 		if k.ID != "key-changed" {
@@ -3841,7 +3841,7 @@ func TestKeyLevelSync_ProviderHashMatch_MixedScenario(t *testing.T) {
 	if k, ok := keysByName["dashboard-key"]; !ok {
 		t.Error("Missing dashboard-key - should be preserved!")
 	} else {
-		if k.Value != "sk-dashboard" {
+		if k.Value.GetValue() != "sk-dashboard" {
 			t.Errorf("dashboard-key: expected preserved value, got %s", k.Value)
 		}
 		if k.ID != "key-dashboard" {
@@ -3853,7 +3853,7 @@ func TestKeyLevelSync_ProviderHashMatch_MixedScenario(t *testing.T) {
 	if k, ok := keysByName["new-file-key"]; !ok {
 		t.Error("Missing new-file-key - should be added!")
 	} else {
-		if k.Value != "sk-new-from-file" {
+		if k.Value.GetValue() != "sk-new-from-file" {
 			t.Errorf("new-file-key: expected file value, got %s", k.Value)
 		}
 	}
@@ -3870,9 +3870,9 @@ func TestKeyLevelSync_ProviderHashMatch_MixedScenario(t *testing.T) {
 func TestKeyLevelSync_ProviderHashMatch_MultipleKeysChanged(t *testing.T) {
 	// === DB state: Three keys ===
 	dbKeys := []schemas.Key{
-		{ID: "key-1", Name: "key-one", Value: "old-1", Models: []string{"gpt-4"}, Weight: 1.0},
-		{ID: "key-2", Name: "key-two", Value: "old-2", Models: []string{"gpt-4"}, Weight: 1.0},
-		{ID: "key-3", Name: "key-three", Value: "old-3", Models: []string{"gpt-4"}, Weight: 1.0},
+		{ID: "key-1", Name: "key-one", Value: *schemas.NewEnvVar("old-1"), Models: []string{"gpt-4"}, Weight: 1.0},
+		{ID: "key-2", Name: "key-two", Value: *schemas.NewEnvVar("old-2"), Models: []string{"gpt-4"}, Weight: 1.0},
+		{ID: "key-3", Name: "key-three", Value: *schemas.NewEnvVar("old-3"), Models: []string{"gpt-4"}, Weight: 1.0},
 	}
 
 	dbConfig := configstore.ProviderConfig{
@@ -3886,9 +3886,9 @@ func TestKeyLevelSync_ProviderHashMatch_MultipleKeysChanged(t *testing.T) {
 
 	// === File state: All three keys changed ===
 	fileKeys := []schemas.Key{
-		{ID: "key-1", Name: "key-one", Value: "NEW-1", Models: []string{"gpt-4", "o1"}, Weight: 2.0},
-		{ID: "key-2", Name: "key-two", Value: "NEW-2", Models: []string{"gpt-3.5-turbo"}, Weight: 3.0},
-		{ID: "key-3", Name: "key-three", Value: "NEW-3", Models: []string{"gpt-4-turbo"}, Weight: 4.0},
+		{ID: "key-1", Name: "key-one", Value: *schemas.NewEnvVar("NEW-1"), Models: []string{"gpt-4", "o1"}, Weight: 2.0},
+		{ID: "key-2", Name: "key-two", Value: *schemas.NewEnvVar("NEW-2"), Models: []string{"gpt-3.5-turbo"}, Weight: 3.0},
+		{ID: "key-3", Name: "key-three", Value: *schemas.NewEnvVar("NEW-3"), Models: []string{"gpt-4-turbo"}, Weight: 4.0},
 	}
 
 	fileConfig := configstore.ProviderConfig{
@@ -3962,7 +3962,7 @@ func TestKeyLevelSync_ProviderHashMatch_MultipleKeysChanged(t *testing.T) {
 			t.Errorf("Unexpected key: %s", k.Name)
 			continue
 		}
-		if k.Value != expected.value {
+		if k.Value.GetValue() != expected.value {
 			t.Errorf("Key %s: expected value %s, got %s", k.Name, expected.value, k.Value)
 		}
 		if k.ID != expected.id {
@@ -3982,7 +3982,7 @@ func TestKeyHashComparison_KeyContentChanged(t *testing.T) {
 	dbKey := schemas.Key{
 		ID:     "key-1",
 		Name:   "openai-key",
-		Value:  "sk-old-value",
+		Value:  *schemas.NewEnvVar("sk-old-value"),
 		Models: []string{"gpt-4"},
 		Weight: 1,
 	}
@@ -3993,7 +3993,7 @@ func TestKeyHashComparison_KeyContentChanged(t *testing.T) {
 	fileKey := schemas.Key{
 		ID:     "key-1",
 		Name:   "openai-key",
-		Value:  "sk-new-value", // Changed!
+		Value:  *schemas.NewEnvVar("sk-new-value"), // Changed!
 		Models: []string{"gpt-4"},
 		Weight: 1,
 	}
@@ -4009,7 +4009,7 @@ func TestKeyHashComparison_KeyContentChanged(t *testing.T) {
 	fileKey2 := schemas.Key{
 		ID:     "key-1",
 		Name:   "openai-key",
-		Value:  "sk-old-value",
+		Value:  *schemas.NewEnvVar("sk-old-value"),
 		Models: []string{"gpt-4", "gpt-3.5-turbo"}, // Changed models
 		Weight: 1,
 	}
@@ -4026,7 +4026,7 @@ func TestProviderHashComparison_NewProvider(t *testing.T) {
 	// Create a provider config (simulating new provider in config.json)
 	fileConfig := configstore.ProviderConfig{
 		Keys: []schemas.Key{
-			{ID: "key-1", Name: "anthropic-key", Value: "sk-ant-123", Weight: 1},
+			{ID: "key-1", Name: "anthropic-key", Value: *schemas.NewEnvVar("sk-ant-123"), Weight: 1},
 		},
 		NetworkConfig: &schemas.NetworkConfig{
 			BaseURL: "https://api.anthropic.com",
@@ -4078,11 +4078,11 @@ func TestKeyHashComparison_AzureConfigSyncScenarios(t *testing.T) {
 		dbKey := schemas.Key{
 			ID:     "key-1",
 			Name:   "azure-key",
-			Value:  "azure-api-key-123",
+			Value:  *schemas.NewEnvVar("azure-api-key-123")	,
 			Weight: 1,
 			AzureKeyConfig: &schemas.AzureKeyConfig{
-				Endpoint:   "https://myazure.openai.azure.com",
-				APIVersion: stringPtr("2024-02-01"),
+				Endpoint:   *schemas.NewEnvVar("https://myazure.openai.azure.com"),
+				APIVersion: schemas.NewEnvVar("2024-02-01"),
 				Deployments: map[string]string{
 					"gpt-4": "gpt-4-deployment",
 				},
@@ -4092,11 +4092,11 @@ func TestKeyHashComparison_AzureConfigSyncScenarios(t *testing.T) {
 		fileKey := schemas.Key{
 			ID:     "key-1",
 			Name:   "azure-key",
-			Value:  "azure-api-key-123",
+			Value:  *schemas.NewEnvVar("azure-api-key-123"),
 			Weight: 1,
 			AzureKeyConfig: &schemas.AzureKeyConfig{
-				Endpoint:   "https://myazure.openai.azure.com",
-				APIVersion: stringPtr("2024-02-01"),
+				Endpoint:   *schemas.NewEnvVar("https://myazure.openai.azure.com"),
+				APIVersion: schemas.NewEnvVar("2024-02-01"),
 				Deployments: map[string]string{
 					"gpt-4": "gpt-4-deployment",
 				},
@@ -4117,11 +4117,11 @@ func TestKeyHashComparison_AzureConfigSyncScenarios(t *testing.T) {
 		dbKey := schemas.Key{
 			ID:     "key-1",
 			Name:   "azure-key",
-			Value:  "azure-api-key-123",
+			Value:  *schemas.NewEnvVar("azure-api-key-123"),
 			Weight: 1,
 			AzureKeyConfig: &schemas.AzureKeyConfig{
-				Endpoint:   "https://myazure.openai.azure.com",
-				APIVersion: stringPtr("2024-02-01"),
+				Endpoint:   *schemas.NewEnvVar("https://myazure.openai.azure.com"),
+				APIVersion: schemas.NewEnvVar("2024-02-01"),
 				Deployments: map[string]string{
 					"gpt-4": "gpt-4-deployment",
 				},
@@ -4131,11 +4131,11 @@ func TestKeyHashComparison_AzureConfigSyncScenarios(t *testing.T) {
 		fileKey := schemas.Key{
 			ID:     "key-1",
 			Name:   "azure-key",
-			Value:  "azure-api-key-123",
+			Value:  *schemas.NewEnvVar("azure-api-key-123"),
 			Weight: 1,
 			AzureKeyConfig: &schemas.AzureKeyConfig{
-				Endpoint:   "https://different-azure.openai.azure.com", // Changed!
-				APIVersion: stringPtr("2024-02-01"),
+				Endpoint:   *schemas.NewEnvVar("https://different-azure.openai.azure.com"), // Changed!
+				APIVersion: schemas.NewEnvVar("2024-02-01"),
 				Deployments: map[string]string{
 					"gpt-4": "gpt-4-deployment",
 				},
@@ -4156,11 +4156,11 @@ func TestKeyHashComparison_AzureConfigSyncScenarios(t *testing.T) {
 		dbKey := schemas.Key{
 			ID:     "key-1",
 			Name:   "azure-key",
-			Value:  "azure-api-key-123",
+			Value:  *schemas.NewEnvVar("azure-api-key-123"),
 			Weight: 1,
 			AzureKeyConfig: &schemas.AzureKeyConfig{
-				Endpoint:   "https://myazure.openai.azure.com",
-				APIVersion: stringPtr("2024-02-01"),
+				Endpoint:   *schemas.NewEnvVar("https://myazure.openai.azure.com"),
+				APIVersion: schemas.NewEnvVar("2024-02-01"),
 				Deployments: map[string]string{
 					"gpt-4": "gpt-4-deployment",
 				},
@@ -4170,11 +4170,11 @@ func TestKeyHashComparison_AzureConfigSyncScenarios(t *testing.T) {
 		fileKey := schemas.Key{
 			ID:     "key-1",
 			Name:   "azure-key",
-			Value:  "azure-api-key-123",
+			Value:  *schemas.NewEnvVar("azure-api-key-123"),
 			Weight: 1,
 			AzureKeyConfig: &schemas.AzureKeyConfig{
-				Endpoint:   "https://myazure.openai.azure.com",
-				APIVersion: stringPtr("2024-10-21"), // Changed!
+				Endpoint:   *schemas.NewEnvVar("https://myazure.openai.azure.com"),
+				APIVersion: schemas.NewEnvVar("2024-10-21"), // Changed!
 				Deployments: map[string]string{
 					"gpt-4": "gpt-4-deployment",
 				},
@@ -4195,10 +4195,10 @@ func TestKeyHashComparison_AzureConfigSyncScenarios(t *testing.T) {
 		dbKey := schemas.Key{
 			ID:     "key-1",
 			Name:   "azure-key",
-			Value:  "azure-api-key-123",
+			Value:  *schemas.NewEnvVar("azure-api-key-123"),
 			Weight: 1,
 			AzureKeyConfig: &schemas.AzureKeyConfig{
-				Endpoint: "https://myazure.openai.azure.com",
+				Endpoint: *schemas.NewEnvVar("https://myazure.openai.azure.com"),
 				Deployments: map[string]string{
 					"gpt-4": "gpt-4-deployment",
 				},
@@ -4208,10 +4208,10 @@ func TestKeyHashComparison_AzureConfigSyncScenarios(t *testing.T) {
 		fileKey := schemas.Key{
 			ID:     "key-1",
 			Name:   "azure-key",
-			Value:  "azure-api-key-123",
+			Value:  *schemas.NewEnvVar("azure-api-key-123"),
 			Weight: 1,
 			AzureKeyConfig: &schemas.AzureKeyConfig{
-				Endpoint: "https://myazure.openai.azure.com",
+				Endpoint: *schemas.NewEnvVar("https://myazure.openai.azure.com"),
 				Deployments: map[string]string{
 					"gpt-4":         "gpt-4-deployment",
 					"gpt-3.5-turbo": "gpt-35-turbo-deployment", // Added!
@@ -4234,7 +4234,7 @@ func TestKeyHashComparison_AzureConfigSyncScenarios(t *testing.T) {
 		dbKey := schemas.Key{
 			ID:     "key-1",
 			Name:   "azure-key",
-			Value:  "azure-api-key-123",
+			Value:  *schemas.NewEnvVar("azure-api-key-123"),
 			Weight: 1,
 			// No AzureKeyConfig
 		}
@@ -4243,11 +4243,11 @@ func TestKeyHashComparison_AzureConfigSyncScenarios(t *testing.T) {
 		fileKey := schemas.Key{
 			ID:     "key-1",
 			Name:   "azure-key",
-			Value:  "azure-api-key-123",
+			Value:  *schemas.NewEnvVar("azure-api-key-123"),
 			Weight: 1,
 			AzureKeyConfig: &schemas.AzureKeyConfig{
-				Endpoint:   "https://myazure.openai.azure.com",
-				APIVersion: stringPtr("2024-02-01"),
+				Endpoint:   *schemas.NewEnvVar("https://myazure.openai.azure.com"),
+				APIVersion: schemas.NewEnvVar("2024-02-01"),
 				Deployments: map[string]string{
 					"gpt-4": "gpt-4-deployment",
 				},
@@ -4269,11 +4269,11 @@ func TestKeyHashComparison_AzureConfigSyncScenarios(t *testing.T) {
 		dbKey := schemas.Key{
 			ID:     "key-1",
 			Name:   "azure-key",
-			Value:  "azure-api-key-123",
+			Value:  *schemas.NewEnvVar("azure-api-key-123"),
 			Weight: 1,
 			AzureKeyConfig: &schemas.AzureKeyConfig{
-				Endpoint:   "https://myazure.openai.azure.com",
-				APIVersion: stringPtr("2024-02-01"),
+				Endpoint:   *schemas.NewEnvVar("https://myazure.openai.azure.com"),
+				APIVersion: schemas.NewEnvVar("2024-02-01"),
 				Deployments: map[string]string{
 					"gpt-4": "gpt-4-deployment",
 				},
@@ -4284,7 +4284,7 @@ func TestKeyHashComparison_AzureConfigSyncScenarios(t *testing.T) {
 		fileKey := schemas.Key{
 			ID:     "key-1",
 			Name:   "azure-key",
-			Value:  "azure-api-key-123",
+			Value:  *schemas.NewEnvVar("azure-api-key-123"),
 			Weight: 1,
 			// No AzureKeyConfig
 		}
@@ -4303,10 +4303,10 @@ func TestKeyHashComparison_AzureConfigSyncScenarios(t *testing.T) {
 		dbKey := schemas.Key{
 			ID:     "key-1",
 			Name:   "azure-key",
-			Value:  "azure-api-key-123",
+			Value:  *schemas.NewEnvVar("azure-api-key-123"),
 			Weight: 1,
 			AzureKeyConfig: &schemas.AzureKeyConfig{
-				Endpoint: "https://myazure.openai.azure.com",
+				Endpoint: *schemas.NewEnvVar("https://myazure.openai.azure.com"),
 				// APIVersion is nil (will use default)
 				Deployments: map[string]string{
 					"gpt-4": "gpt-4-deployment",
@@ -4317,11 +4317,11 @@ func TestKeyHashComparison_AzureConfigSyncScenarios(t *testing.T) {
 		fileKey := schemas.Key{
 			ID:     "key-1",
 			Name:   "azure-key",
-			Value:  "azure-api-key-123",
+			Value:  *schemas.NewEnvVar("azure-api-key-123"),
 			Weight: 1,
 			AzureKeyConfig: &schemas.AzureKeyConfig{
-				Endpoint:   "https://myazure.openai.azure.com",
-				APIVersion: stringPtr("2024-02-01"), // Explicitly set
+				Endpoint:   *schemas.NewEnvVar("https://myazure.openai.azure.com"),
+				APIVersion: schemas.NewEnvVar("2024-02-01"), // Explicitly set
 				Deployments: map[string]string{
 					"gpt-4": "gpt-4-deployment",
 				},
@@ -4345,12 +4345,12 @@ func TestKeyHashComparison_BedrockConfigSyncScenarios(t *testing.T) {
 		dbKey := schemas.Key{
 			ID:     "key-1",
 			Name:   "bedrock-key",
-			Value:  "bedrock-api-key-123",
+			Value:  *schemas.NewEnvVar("bedrock-api-key-123"),
 			Weight: 1,
 			BedrockKeyConfig: &schemas.BedrockKeyConfig{
-				AccessKey: "AKIAIOSFODNN7EXAMPLE",
-				SecretKey: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
-				Region:    stringPtr("us-east-1"),
+				AccessKey: *schemas.NewEnvVar("AKIAIOSFODNN7EXAMPLE"),
+				SecretKey: *schemas.NewEnvVar("wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"),
+				Region:    schemas.NewEnvVar("us-east-1"),
 				Deployments: map[string]string{
 					"claude-3": "claude-3-inference-profile",
 				},
@@ -4360,12 +4360,12 @@ func TestKeyHashComparison_BedrockConfigSyncScenarios(t *testing.T) {
 		fileKey := schemas.Key{
 			ID:     "key-1",
 			Name:   "bedrock-key",
-			Value:  "bedrock-api-key-123",
+			Value:  *schemas.NewEnvVar("bedrock-api-key-123"),
 			Weight: 1,
 			BedrockKeyConfig: &schemas.BedrockKeyConfig{
-				AccessKey: "AKIAIOSFODNN7EXAMPLE",
-				SecretKey: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
-				Region:    stringPtr("us-east-1"),
+				AccessKey: *schemas.NewEnvVar("AKIAIOSFODNN7EXAMPLE"),
+				SecretKey: *schemas.NewEnvVar("wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"),
+				Region:    schemas.NewEnvVar("us-east-1"),
 				Deployments: map[string]string{
 					"claude-3": "claude-3-inference-profile",
 				},
@@ -4386,12 +4386,12 @@ func TestKeyHashComparison_BedrockConfigSyncScenarios(t *testing.T) {
 		dbKey := schemas.Key{
 			ID:     "key-1",
 			Name:   "bedrock-key",
-			Value:  "bedrock-api-key-123",
+			Value:  *schemas.NewEnvVar("bedrock-api-key-123"),
 			Weight: 1,
 			BedrockKeyConfig: &schemas.BedrockKeyConfig{
-				AccessKey: "AKIAIOSFODNN7EXAMPLE",
-				SecretKey: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
-				Region:    stringPtr("us-east-1"),
+				AccessKey: *schemas.NewEnvVar("AKIAIOSFODNN7EXAMPLE"),
+				SecretKey: *schemas.NewEnvVar("wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"),
+				Region:    schemas.NewEnvVar("us-east-1"),
 				Deployments: map[string]string{
 					"claude-3": "claude-3-inference-profile",
 				},
@@ -4401,12 +4401,12 @@ func TestKeyHashComparison_BedrockConfigSyncScenarios(t *testing.T) {
 		fileKey := schemas.Key{
 			ID:     "key-1",
 			Name:   "bedrock-key",
-			Value:  "bedrock-api-key-123",
+			Value:  *schemas.NewEnvVar("bedrock-api-key-123"),
 			Weight: 1,
 			BedrockKeyConfig: &schemas.BedrockKeyConfig{
-				AccessKey: "AKIAI44QH8DHBEXAMPLE", // Changed!
-				SecretKey: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
-				Region:    stringPtr("us-east-1"),
+				AccessKey: *schemas.NewEnvVar("AKIAI44QH8DHBEXAMPLE"), // Changed!
+				SecretKey: *schemas.NewEnvVar("wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"),
+				Region:    schemas.NewEnvVar("us-east-1"),
 				Deployments: map[string]string{
 					"claude-3": "claude-3-inference-profile",
 				},
@@ -4427,12 +4427,12 @@ func TestKeyHashComparison_BedrockConfigSyncScenarios(t *testing.T) {
 		dbKey := schemas.Key{
 			ID:     "key-1",
 			Name:   "bedrock-key",
-			Value:  "bedrock-api-key-123",
+			Value:  *schemas.NewEnvVar("bedrock-api-key-123"),
 			Weight: 1,
 			BedrockKeyConfig: &schemas.BedrockKeyConfig{
-				AccessKey: "AKIAIOSFODNN7EXAMPLE",
-				SecretKey: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
-				Region:    stringPtr("us-east-1"),
+				AccessKey: *schemas.NewEnvVar("AKIAIOSFODNN7EXAMPLE"),
+				SecretKey: *schemas.NewEnvVar("wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"),
+				Region:    schemas.NewEnvVar("us-east-1"),
 				Deployments: map[string]string{
 					"claude-3": "claude-3-inference-profile",
 				},
@@ -4442,12 +4442,12 @@ func TestKeyHashComparison_BedrockConfigSyncScenarios(t *testing.T) {
 		fileKey := schemas.Key{
 			ID:     "key-1",
 			Name:   "bedrock-key",
-			Value:  "bedrock-api-key-123",
+			Value:  *schemas.NewEnvVar("bedrock-api-key-123"),
 			Weight: 1,
 			BedrockKeyConfig: &schemas.BedrockKeyConfig{
-				AccessKey: "AKIAIOSFODNN7EXAMPLE",
-				SecretKey: "differentSecretKey/NEWKEY/bPxRfiCYEXAMPLEKEY", // Changed!
-				Region:    stringPtr("us-east-1"),
+				AccessKey: *schemas.NewEnvVar("AKIAIOSFODNN7EXAMPLE"),
+				SecretKey: *schemas.NewEnvVar("differentSecretKey/NEWKEY/bPxRfiCYEXAMPLEKEY"), // Changed!
+				Region:    schemas.NewEnvVar("us-east-1"),
 				Deployments: map[string]string{
 					"claude-3": "claude-3-inference-profile",
 				},
@@ -4468,12 +4468,12 @@ func TestKeyHashComparison_BedrockConfigSyncScenarios(t *testing.T) {
 		dbKey := schemas.Key{
 			ID:     "key-1",
 			Name:   "bedrock-key",
-			Value:  "bedrock-api-key-123",
+			Value:  *schemas.NewEnvVar("bedrock-api-key-123"),
 			Weight: 1,
 			BedrockKeyConfig: &schemas.BedrockKeyConfig{
-				AccessKey: "AKIAIOSFODNN7EXAMPLE",
-				SecretKey: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
-				Region:    stringPtr("us-east-1"),
+				AccessKey: *schemas.NewEnvVar("AKIAIOSFODNN7EXAMPLE"),
+				SecretKey: *schemas.NewEnvVar("wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"),
+				Region:    schemas.NewEnvVar("us-east-1"),
 				Deployments: map[string]string{
 					"claude-3": "claude-3-inference-profile",
 				},
@@ -4483,12 +4483,12 @@ func TestKeyHashComparison_BedrockConfigSyncScenarios(t *testing.T) {
 		fileKey := schemas.Key{
 			ID:     "key-1",
 			Name:   "bedrock-key",
-			Value:  "bedrock-api-key-123",
+			Value:  *schemas.NewEnvVar("bedrock-api-key-123"),
 			Weight: 1,
 			BedrockKeyConfig: &schemas.BedrockKeyConfig{
-				AccessKey: "AKIAIOSFODNN7EXAMPLE",
-				SecretKey: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
-				Region:    stringPtr("us-west-2"), // Changed!
+				AccessKey: *schemas.NewEnvVar("AKIAIOSFODNN7EXAMPLE"),
+				SecretKey: *schemas.NewEnvVar("wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"),
+				Region:    schemas.NewEnvVar("us-west-2"), // Changed!
 				Deployments: map[string]string{
 					"claude-3": "claude-3-inference-profile",
 				},
@@ -4509,13 +4509,13 @@ func TestKeyHashComparison_BedrockConfigSyncScenarios(t *testing.T) {
 		dbKey := schemas.Key{
 			ID:     "key-1",
 			Name:   "bedrock-key",
-			Value:  "bedrock-api-key-123",
+			Value:  *schemas.NewEnvVar("bedrock-api-key-123"),
 			Weight: 1,
 			BedrockKeyConfig: &schemas.BedrockKeyConfig{
-				AccessKey: "AKIAIOSFODNN7EXAMPLE",
-				SecretKey: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
-				Region:    stringPtr("us-east-1"),
-				ARN:       stringPtr("arn:aws:bedrock:us-east-1:123456789012:inference-profile/old-profile"),
+				AccessKey: *schemas.NewEnvVar("AKIAIOSFODNN7EXAMPLE"),
+				SecretKey: *schemas.NewEnvVar("wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"),
+				Region:    schemas.NewEnvVar("us-east-1"),
+				ARN:       schemas.NewEnvVar("arn:aws:bedrock:us-east-1:123456789012:inference-profile/old-profile"),
 				Deployments: map[string]string{
 					"claude-3": "claude-3-inference-profile",
 				},
@@ -4525,13 +4525,13 @@ func TestKeyHashComparison_BedrockConfigSyncScenarios(t *testing.T) {
 		fileKey := schemas.Key{
 			ID:     "key-1",
 			Name:   "bedrock-key",
-			Value:  "bedrock-api-key-123",
+			Value:  *schemas.NewEnvVar("bedrock-api-key-123"),
 			Weight: 1,
 			BedrockKeyConfig: &schemas.BedrockKeyConfig{
-				AccessKey: "AKIAIOSFODNN7EXAMPLE",
-				SecretKey: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
-				Region:    stringPtr("us-east-1"),
-				ARN:       stringPtr("arn:aws:bedrock:us-east-1:123456789012:inference-profile/new-profile"), // Changed!
+				AccessKey: *schemas.NewEnvVar("AKIAIOSFODNN7EXAMPLE"),
+				SecretKey: *schemas.NewEnvVar("wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"),
+				Region:    schemas.NewEnvVar("us-east-1"),
+				ARN:       schemas.NewEnvVar("arn:aws:bedrock:us-east-1:123456789012:inference-profile/new-profile"), // Changed!
 				Deployments: map[string]string{
 					"claude-3": "claude-3-inference-profile",
 				},
@@ -4552,12 +4552,12 @@ func TestKeyHashComparison_BedrockConfigSyncScenarios(t *testing.T) {
 		dbKey := schemas.Key{
 			ID:     "key-1",
 			Name:   "bedrock-key",
-			Value:  "bedrock-api-key-123",
+			Value:  *schemas.NewEnvVar("bedrock-api-key-123"),
 			Weight: 1,
 			BedrockKeyConfig: &schemas.BedrockKeyConfig{
-				AccessKey: "AKIAIOSFODNN7EXAMPLE",
-				SecretKey: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
-				Region:    stringPtr("us-east-1"),
+				AccessKey: *schemas.NewEnvVar("AKIAIOSFODNN7EXAMPLE"),
+				SecretKey: *schemas.NewEnvVar("wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"),
+				Region:    schemas.NewEnvVar("us-east-1"),
 				Deployments: map[string]string{
 					"claude-3": "claude-3-inference-profile",
 				},
@@ -4567,12 +4567,12 @@ func TestKeyHashComparison_BedrockConfigSyncScenarios(t *testing.T) {
 		fileKey := schemas.Key{
 			ID:     "key-1",
 			Name:   "bedrock-key",
-			Value:  "bedrock-api-key-123",
+			Value:  *schemas.NewEnvVar("bedrock-api-key-123"),
 			Weight: 1,
 			BedrockKeyConfig: &schemas.BedrockKeyConfig{
-				AccessKey: "AKIAIOSFODNN7EXAMPLE",
-				SecretKey: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
-				Region:    stringPtr("us-east-1"),
+				AccessKey: *schemas.NewEnvVar("AKIAIOSFODNN7EXAMPLE"),
+				SecretKey: *schemas.NewEnvVar("wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"),
+				Region:    schemas.NewEnvVar("us-east-1"),
 				Deployments: map[string]string{
 					"claude-3":   "claude-3-inference-profile",
 					"claude-3.5": "claude-35-inference-profile", // Added!
@@ -4595,7 +4595,7 @@ func TestKeyHashComparison_BedrockConfigSyncScenarios(t *testing.T) {
 		dbKey := schemas.Key{
 			ID:     "key-1",
 			Name:   "bedrock-key",
-			Value:  "bedrock-api-key-123",
+			Value:  *schemas.NewEnvVar("bedrock-api-key-123"),
 			Weight: 1,
 			// No BedrockKeyConfig
 		}
@@ -4604,12 +4604,12 @@ func TestKeyHashComparison_BedrockConfigSyncScenarios(t *testing.T) {
 		fileKey := schemas.Key{
 			ID:     "key-1",
 			Name:   "bedrock-key",
-			Value:  "bedrock-api-key-123",
+			Value:  *schemas.NewEnvVar("bedrock-api-key-123"),
 			Weight: 1,
 			BedrockKeyConfig: &schemas.BedrockKeyConfig{
-				AccessKey: "AKIAIOSFODNN7EXAMPLE",
-				SecretKey: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
-				Region:    stringPtr("us-east-1"),
+				AccessKey: *schemas.NewEnvVar("AKIAIOSFODNN7EXAMPLE"),
+				SecretKey: *schemas.NewEnvVar("wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"),
+				Region:    schemas.NewEnvVar("us-east-1"),
 				Deployments: map[string]string{
 					"claude-3": "claude-3-inference-profile",
 				},
@@ -4631,12 +4631,12 @@ func TestKeyHashComparison_BedrockConfigSyncScenarios(t *testing.T) {
 		dbKey := schemas.Key{
 			ID:     "key-1",
 			Name:   "bedrock-key",
-			Value:  "bedrock-api-key-123",
+			Value:  *schemas.NewEnvVar("bedrock-api-key-123"),
 			Weight: 1,
 			BedrockKeyConfig: &schemas.BedrockKeyConfig{
-				AccessKey: "AKIAIOSFODNN7EXAMPLE",
-				SecretKey: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
-				Region:    stringPtr("us-east-1"),
+				AccessKey: *schemas.NewEnvVar("AKIAIOSFODNN7EXAMPLE"),
+				SecretKey: *schemas.NewEnvVar("wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"),
+				Region:    schemas.NewEnvVar("us-east-1"),
 				Deployments: map[string]string{
 					"claude-3": "claude-3-inference-profile",
 				},
@@ -4647,7 +4647,7 @@ func TestKeyHashComparison_BedrockConfigSyncScenarios(t *testing.T) {
 		fileKey := schemas.Key{
 			ID:     "key-1",
 			Name:   "bedrock-key",
-			Value:  "bedrock-api-key-123",
+			Value:  *schemas.NewEnvVar("bedrock-api-key-123"),
 			Weight: 1,
 			// No BedrockKeyConfig
 		}
@@ -4666,12 +4666,12 @@ func TestKeyHashComparison_BedrockConfigSyncScenarios(t *testing.T) {
 		dbKey := schemas.Key{
 			ID:     "key-1",
 			Name:   "bedrock-key",
-			Value:  "bedrock-api-key-123",
+			Value:  *schemas.NewEnvVar("bedrock-api-key-123"),
 			Weight: 1,
 			BedrockKeyConfig: &schemas.BedrockKeyConfig{
-				AccessKey: "AKIAIOSFODNN7EXAMPLE",
-				SecretKey: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
-				Region:    stringPtr("us-east-1"),
+				AccessKey: *schemas.NewEnvVar("AKIAIOSFODNN7EXAMPLE"),
+				SecretKey: *schemas.NewEnvVar("wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"),
+				Region:    schemas.NewEnvVar("us-east-1"),
 				// SessionToken is nil
 				Deployments: map[string]string{
 					"claude-3": "claude-3-inference-profile",
@@ -4682,13 +4682,13 @@ func TestKeyHashComparison_BedrockConfigSyncScenarios(t *testing.T) {
 		fileKey := schemas.Key{
 			ID:     "key-1",
 			Name:   "bedrock-key",
-			Value:  "bedrock-api-key-123",
+			Value:  *schemas.NewEnvVar("bedrock-api-key-123"),
 			Weight: 1,
 			BedrockKeyConfig: &schemas.BedrockKeyConfig{
-				AccessKey:    "AKIAIOSFODNN7EXAMPLE",
-				SecretKey:    "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
-				Region:       stringPtr("us-east-1"),
-				SessionToken: stringPtr("AQoDYXdzEJr..."), // Explicitly set
+				AccessKey:    *schemas.NewEnvVar("AKIAIOSFODNN7EXAMPLE"),
+				SecretKey:    *schemas.NewEnvVar("wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"),
+				Region:       schemas.NewEnvVar("us-east-1"),
+				SessionToken: schemas.NewEnvVar("AQoDYXdzEJr..."), // Explicitly set
 				Deployments: map[string]string{
 					"claude-3": "claude-3-inference-profile",
 				},
@@ -4710,12 +4710,12 @@ func TestKeyHashComparison_BedrockConfigSyncScenarios(t *testing.T) {
 		dbKey := schemas.Key{
 			ID:     "key-1",
 			Name:   "bedrock-key",
-			Value:  "",
+			Value:  *schemas.NewEnvVar(""),
 			Weight: 1,
 			BedrockKeyConfig: &schemas.BedrockKeyConfig{
-				AccessKey: "", // Empty for IAM role auth
-				SecretKey: "", // Empty for IAM role auth
-				Region:    stringPtr("us-east-1"),
+				AccessKey: *schemas.NewEnvVar(""), // Empty for IAM role auth
+				SecretKey: *schemas.NewEnvVar(""), // Empty for IAM role auth
+				Region:    schemas.NewEnvVar("us-east-1"),
 				Deployments: map[string]string{
 					"claude-3": "claude-3-inference-profile",
 				},
@@ -4726,12 +4726,12 @@ func TestKeyHashComparison_BedrockConfigSyncScenarios(t *testing.T) {
 		fileKey := schemas.Key{
 			ID:     "key-1",
 			Name:   "bedrock-key",
-			Value:  "",
+			Value:  *schemas.NewEnvVar(""),
 			Weight: 1,
 			BedrockKeyConfig: &schemas.BedrockKeyConfig{
-				AccessKey: "AKIAIOSFODNN7EXAMPLE",
-				SecretKey: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
-				Region:    stringPtr("us-east-1"),
+				AccessKey: *schemas.NewEnvVar("AKIAIOSFODNN7EXAMPLE"),
+				SecretKey: *schemas.NewEnvVar("wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"),
+				Region:    schemas.NewEnvVar("us-east-1"),
 				Deployments: map[string]string{
 					"claude-3": "claude-3-inference-profile",
 				},
@@ -4754,11 +4754,11 @@ func TestProviderHashComparison_AzureProviderFullLifecycle(t *testing.T) {
 	initialAzureKey := schemas.Key{
 		ID:     "azure-key-1",
 		Name:   "azure-openai-key",
-		Value:  "azure-api-key-initial",
+		Value:  *schemas.NewEnvVar("azure-api-key-initial"),
 		Weight: 1,
 		AzureKeyConfig: &schemas.AzureKeyConfig{
-			Endpoint:   "https://myazure.openai.azure.com",
-			APIVersion: stringPtr("2024-02-01"),
+			Endpoint:   *schemas.NewEnvVar("https://myazure.openai.azure.com"),
+			APIVersion: schemas.NewEnvVar("2024-02-01"),
 			Deployments: map[string]string{
 				"gpt-4": "gpt-4-deployment",
 			},
@@ -4791,11 +4791,11 @@ func TestProviderHashComparison_AzureProviderFullLifecycle(t *testing.T) {
 	dashboardEditedKey := schemas.Key{
 		ID:     "azure-key-1",
 		Name:   "azure-openai-key",
-		Value:  "azure-api-key-dashboard-edited", // Changed via dashboard!
+		Value:  *schemas.NewEnvVar("azure-api-key-dashboard-edited"), // Changed via dashboard!
 		Weight: 1,
 		AzureKeyConfig: &schemas.AzureKeyConfig{
-			Endpoint:   "https://myazure.openai.azure.com",
-			APIVersion: stringPtr("2024-02-01"),
+			Endpoint:   *schemas.NewEnvVar("https://myazure.openai.azure.com"),
+			APIVersion: schemas.NewEnvVar("2024-02-01"),
 			Deployments: map[string]string{
 				"gpt-4": "gpt-4-deployment",
 			},
@@ -4826,11 +4826,11 @@ func TestProviderHashComparison_AzureProviderFullLifecycle(t *testing.T) {
 			{
 				ID:     "azure-key-1",
 				Name:   "azure-openai-key",
-				Value:  "azure-api-key-initial", // Original value from file
+				Value:  *schemas.NewEnvVar("azure-api-key-initial"), // Original value from file
 				Weight: 1,
 				AzureKeyConfig: &schemas.AzureKeyConfig{
-					Endpoint:   "https://myazure.openai.azure.com",
-					APIVersion: stringPtr("2024-02-01"),
+					Endpoint:   *schemas.NewEnvVar("https://myazure.openai.azure.com"),
+					APIVersion: schemas.NewEnvVar("2024-02-01"),
 					Deployments: map[string]string{
 						"gpt-4": "gpt-4-deployment",
 					},
@@ -4855,7 +4855,7 @@ func TestProviderHashComparison_AzureProviderFullLifecycle(t *testing.T) {
 	t.Logf("Step 3 - Hash matches, dashboard edits preserved ✓")
 
 	// Verify dashboard-edited key value is preserved
-	if existingCfg.Keys[0].Value != "azure-api-key-dashboard-edited" {
+	if existingCfg.Keys[0].Value.GetValue() != "azure-api-key-dashboard-edited" {
 		t.Errorf("Expected dashboard-edited key value to be preserved, got %s", existingCfg.Keys[0].Value)
 	}
 
@@ -4865,11 +4865,11 @@ func TestProviderHashComparison_AzureProviderFullLifecycle(t *testing.T) {
 			{
 				ID:     "azure-key-1",
 				Name:   "azure-openai-key",
-				Value:  "azure-api-key-initial",
+				Value:  *schemas.NewEnvVar("azure-api-key-initial"),
 				Weight: 1,
 				AzureKeyConfig: &schemas.AzureKeyConfig{
-					Endpoint:   "https://new-azure.openai.azure.com", // Changed!
-					APIVersion: stringPtr("2024-10-21"),              // Changed!
+					Endpoint:   *schemas.NewEnvVar("https://new-azure.openai.azure.com"), // Changed!
+					APIVersion: schemas.NewEnvVar("2024-10-21"),              // Changed!
 					Deployments: map[string]string{
 						"gpt-4":  "gpt-4-deployment",
 						"gpt-4o": "gpt-4o-deployment", // Added!
@@ -4959,11 +4959,11 @@ func TestProviderHashComparison_AzureProviderFullLifecycle(t *testing.T) {
 	if len(finalConfig.Keys) != 1 {
 		t.Errorf("Expected 1 key, got %d", len(finalConfig.Keys))
 	}
-	if finalConfig.Keys[0].AzureKeyConfig.Endpoint != "https://new-azure.openai.azure.com" {
-		t.Errorf("Expected updated Azure endpoint, got %s", finalConfig.Keys[0].AzureKeyConfig.Endpoint)
+	if finalConfig.Keys[0].AzureKeyConfig.Endpoint.GetValue() != "https://new-azure.openai.azure.com" {
+		t.Errorf("Expected updated Azure endpoint, got %s", finalConfig.Keys[0].AzureKeyConfig.Endpoint.GetValue())
 	}
-	if *finalConfig.Keys[0].AzureKeyConfig.APIVersion != "2024-10-21" {
-		t.Errorf("Expected updated APIVersion, got %s", *finalConfig.Keys[0].AzureKeyConfig.APIVersion)
+	if finalConfig.Keys[0].AzureKeyConfig.APIVersion.GetValue() != "2024-10-21" {
+		t.Errorf("Expected updated APIVersion, got %s", finalConfig.Keys[0].AzureKeyConfig.APIVersion.GetValue())
 	}
 	if len(finalConfig.Keys[0].AzureKeyConfig.Deployments) != 2 {
 		t.Errorf("Expected 2 deployments, got %d", len(finalConfig.Keys[0].AzureKeyConfig.Deployments))
@@ -4978,12 +4978,12 @@ func TestProviderHashComparison_BedrockProviderFullLifecycle(t *testing.T) {
 	initialBedrockKey := schemas.Key{
 		ID:     "bedrock-key-1",
 		Name:   "aws-bedrock-key",
-		Value:  "", // Empty for Bedrock with IAM or AccessKey auth
+		Value:  *schemas.NewEnvVar(""), // Empty for Bedrock with IAM or AccessKey auth
 		Weight: 1,
 		BedrockKeyConfig: &schemas.BedrockKeyConfig{
-			AccessKey: "AKIAIOSFODNN7EXAMPLE",
-			SecretKey: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
-			Region:    stringPtr("us-east-1"),
+			AccessKey: *schemas.NewEnvVar("AKIAIOSFODNN7EXAMPLE"),
+			SecretKey: *schemas.NewEnvVar("wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"),
+			Region:    schemas.NewEnvVar("us-east-1"),
 			Deployments: map[string]string{
 				"claude-3-sonnet": "anthropic.claude-3-sonnet-20240229-v1:0",
 			},
@@ -5015,12 +5015,12 @@ func TestProviderHashComparison_BedrockProviderFullLifecycle(t *testing.T) {
 	dashboardAddedKey := schemas.Key{
 		ID:     "bedrock-key-2",
 		Name:   "aws-bedrock-key-eu",
-		Value:  "",
+		Value:  *schemas.NewEnvVar(""),
 		Weight: 1,
 		BedrockKeyConfig: &schemas.BedrockKeyConfig{
-			AccessKey: "AKIAI44QH8DHBEXAMPLE",
-			SecretKey: "je7MtGbClwBF/2Zp9Utk/h3yCo8nvbEXAMPLEKEY",
-			Region:    stringPtr("eu-west-1"), // Different region
+			AccessKey: *schemas.NewEnvVar("AKIAI44QH8DHBEXAMPLE"),
+			SecretKey: *schemas.NewEnvVar("je7MtGbClwBF/2Zp9Utk/h3yCo8nvbEXAMPLEKEY"),
+			Region:    schemas.NewEnvVar("eu-west-1"), // Different region
 			Deployments: map[string]string{
 				"claude-3-sonnet": "anthropic.claude-3-sonnet-20240229-v1:0",
 			},
@@ -5044,12 +5044,12 @@ func TestProviderHashComparison_BedrockProviderFullLifecycle(t *testing.T) {
 			{
 				ID:     "bedrock-key-1",
 				Name:   "aws-bedrock-key",
-				Value:  "",
+				Value:  *schemas.NewEnvVar(""),
 				Weight: 1,
 				BedrockKeyConfig: &schemas.BedrockKeyConfig{
-					AccessKey: "AKIAIOSFODNN7EXAMPLE",
-					SecretKey: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
-					Region:    stringPtr("us-east-1"),
+					AccessKey: *schemas.NewEnvVar("AKIAIOSFODNN7EXAMPLE"),
+					SecretKey: *schemas.NewEnvVar("wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"),
+					Region:    schemas.NewEnvVar("us-east-1"),
 					Deployments: map[string]string{
 						"claude-3-sonnet": "anthropic.claude-3-sonnet-20240229-v1:0",
 					},
@@ -5085,13 +5085,13 @@ func TestProviderHashComparison_BedrockProviderFullLifecycle(t *testing.T) {
 			{
 				ID:     "bedrock-key-1",
 				Name:   "aws-bedrock-key",
-				Value:  "",
+				Value:  *schemas.NewEnvVar(""),
 				Weight: 1,
 				BedrockKeyConfig: &schemas.BedrockKeyConfig{
-					AccessKey: "AKIAIOSFODNN7EXAMPLE",
-					SecretKey: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
-					Region:    stringPtr("us-west-2"),                                                           // Changed!
-					ARN:       stringPtr("arn:aws:bedrock:us-west-2:123456789012:inference-profile/my-profile"), // Added!
+					AccessKey: *schemas.NewEnvVar("AKIAIOSFODNN7EXAMPLE"),
+					SecretKey: *schemas.NewEnvVar("wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"),
+					Region:    schemas.NewEnvVar("us-west-2"),                                                           // Changed!
+					ARN:       schemas.NewEnvVar("arn:aws:bedrock:us-west-2:123456789012:inference-profile/my-profile"), // Added!
 					Deployments: map[string]string{
 						"claude-3-sonnet": "anthropic.claude-3-sonnet-20240229-v1:0",
 						"claude-3-opus":   "anthropic.claude-3-opus-20240229-v1:0", // Added!
@@ -5193,10 +5193,10 @@ func TestProviderHashComparison_BedrockProviderFullLifecycle(t *testing.T) {
 	}
 
 	// Verify file key Bedrock config updated
-	if *fileKey.BedrockKeyConfig.Region != "us-west-2" {
-		t.Errorf("Expected updated Bedrock region, got %s", *fileKey.BedrockKeyConfig.Region)
+	if fileKey.BedrockKeyConfig.Region.GetValue() != "us-west-2" {
+		t.Errorf("Expected updated Bedrock region, got %s", fileKey.BedrockKeyConfig.Region.GetValue())
 	}
-	if fileKey.BedrockKeyConfig.ARN == nil || *fileKey.BedrockKeyConfig.ARN != "arn:aws:bedrock:us-west-2:123456789012:inference-profile/my-profile" {
+	if fileKey.BedrockKeyConfig.ARN == nil || fileKey.BedrockKeyConfig.ARN.GetValue() != "arn:aws:bedrock:us-west-2:123456789012:inference-profile/my-profile" {
 		t.Error("Expected ARN to be set")
 	}
 	if len(fileKey.BedrockKeyConfig.Deployments) != 2 {
@@ -5204,7 +5204,7 @@ func TestProviderHashComparison_BedrockProviderFullLifecycle(t *testing.T) {
 	}
 
 	// Verify dashboard-added key is preserved
-	if *dashboardKey.BedrockKeyConfig.Region != "eu-west-1" {
+	if dashboardKey.BedrockKeyConfig.Region.GetValue() != "eu-west-1" {
 		t.Errorf("Expected dashboard key region to be preserved, got %s", *dashboardKey.BedrockKeyConfig.Region)
 	}
 
@@ -5216,13 +5216,13 @@ func TestProviderHashComparison_BedrockProviderFullLifecycle(t *testing.T) {
 			{
 				ID:     "bedrock-key-1",
 				Name:   "aws-bedrock-key",
-				Value:  "",
+				Value:  *schemas.NewEnvVar(""),
 				Weight: 1,
 				BedrockKeyConfig: &schemas.BedrockKeyConfig{
-					AccessKey: "AKIAIOSFODNN7EXAMPLE",
-					SecretKey: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
-					Region:    stringPtr("us-west-2"),
-					ARN:       stringPtr("arn:aws:bedrock:us-west-2:123456789012:inference-profile/my-profile"),
+					AccessKey: *schemas.NewEnvVar("AKIAIOSFODNN7EXAMPLE"),
+					SecretKey: *schemas.NewEnvVar("wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"),
+					Region:    schemas.NewEnvVar("us-west-2"),
+					ARN:       schemas.NewEnvVar("arn:aws:bedrock:us-west-2:123456789012:inference-profile/my-profile"),
 					Deployments: map[string]string{
 						"claude-3-sonnet": "anthropic.claude-3-sonnet-20240229-v1:0",
 						"claude-3-opus":   "anthropic.claude-3-opus-20240229-v1:0",
@@ -5262,11 +5262,11 @@ func TestProviderHashComparison_AzureNewProviderFromConfig(t *testing.T) {
 			{
 				ID:     "azure-key-1",
 				Name:   "azure-openai-key",
-				Value:  "azure-api-key-123",
+				Value:  *schemas.NewEnvVar("azure-api-key-123"),
 				Weight: 1,
 				AzureKeyConfig: &schemas.AzureKeyConfig{
-					Endpoint:   "https://myazure.openai.azure.com",
-					APIVersion: stringPtr("2024-02-01"),
+					Endpoint:   *schemas.NewEnvVar("https://myazure.openai.azure.com"),
+					APIVersion: schemas.NewEnvVar("2024-02-01"),
 					Deployments: map[string]string{
 						"gpt-4": "gpt-4-deployment",
 					},
@@ -5310,7 +5310,7 @@ func TestProviderHashComparison_AzureNewProviderFromConfig(t *testing.T) {
 	if addedConfig.Keys[0].AzureKeyConfig == nil {
 		t.Fatal("Expected AzureKeyConfig to be present")
 	}
-	if addedConfig.Keys[0].AzureKeyConfig.Endpoint != "https://myazure.openai.azure.com" {
+	if addedConfig.Keys[0].AzureKeyConfig.Endpoint.GetValue() != "https://myazure.openai.azure.com" {
 		t.Errorf("Expected Azure endpoint, got %s", addedConfig.Keys[0].AzureKeyConfig.Endpoint)
 	}
 
@@ -5331,12 +5331,12 @@ func TestProviderHashComparison_BedrockNewProviderFromConfig(t *testing.T) {
 			{
 				ID:     "bedrock-key-1",
 				Name:   "aws-bedrock-key",
-				Value:  "",
+				Value:  *schemas.NewEnvVar(""),
 				Weight: 1,
 				BedrockKeyConfig: &schemas.BedrockKeyConfig{
-					AccessKey: "AKIAIOSFODNN7EXAMPLE",
-					SecretKey: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
-					Region:    stringPtr("us-east-1"),
+					AccessKey: *schemas.NewEnvVar("AKIAIOSFODNN7EXAMPLE"),
+					SecretKey: *schemas.NewEnvVar("wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"),
+					Region:    schemas.NewEnvVar("us-east-1"),
 					Deployments: map[string]string{
 						"claude-3": "anthropic.claude-3-sonnet-20240229-v1:0",
 					},
@@ -5381,10 +5381,10 @@ func TestProviderHashComparison_BedrockNewProviderFromConfig(t *testing.T) {
 	if addedConfig.Keys[0].BedrockKeyConfig == nil {
 		t.Fatal("Expected BedrockKeyConfig to be present")
 	}
-	if addedConfig.Keys[0].BedrockKeyConfig.AccessKey != "AKIAIOSFODNN7EXAMPLE" {
+	if addedConfig.Keys[0].BedrockKeyConfig.AccessKey.GetValue() != "AKIAIOSFODNN7EXAMPLE" {
 		t.Errorf("Expected Bedrock AccessKey, got %s", addedConfig.Keys[0].BedrockKeyConfig.AccessKey)
 	}
-	if *addedConfig.Keys[0].BedrockKeyConfig.Region != "us-east-1" {
+	if addedConfig.Keys[0].BedrockKeyConfig.Region.GetValue() != "us-east-1" {
 		t.Errorf("Expected Bedrock region us-east-1, got %s", *addedConfig.Keys[0].BedrockKeyConfig.Region)
 	}
 
@@ -5402,11 +5402,11 @@ func TestProviderHashComparison_AzureDBValuePreservedWhenHashMatches(t *testing.
 			{
 				ID:     "azure-key-1",
 				Name:   "azure-openai-key",
-				Value:  "DASHBOARD-EDITED-SECRET-KEY", // Dashboard edited this!
+				Value:  *schemas.NewEnvVar("DASHBOARD-EDITED-SECRET-KEY"), // Dashboard edited this!
 				Weight: 1,
 				AzureKeyConfig: &schemas.AzureKeyConfig{
-					Endpoint:   "https://myazure.openai.azure.com",
-					APIVersion: stringPtr("2024-02-01"),
+					Endpoint:   *schemas.NewEnvVar("https://myazure.openai.azure.com"),
+					APIVersion: schemas.NewEnvVar("2024-02-01"),
 					Deployments: map[string]string{
 						"gpt-4": "gpt-4-deployment",
 					},
@@ -5433,11 +5433,11 @@ func TestProviderHashComparison_AzureDBValuePreservedWhenHashMatches(t *testing.
 			{
 				ID:     "azure-key-1",
 				Name:   "azure-openai-key",
-				Value:  "original-key-from-file", // Different value than DB!
+				Value:  *schemas.NewEnvVar("original-key-from-file"), // Different value than DB!
 				Weight: 1,
 				AzureKeyConfig: &schemas.AzureKeyConfig{
-					Endpoint:   "https://myazure.openai.azure.com", // Same
-					APIVersion: stringPtr("2024-02-01"),            // Same
+					Endpoint:   *schemas.NewEnvVar("https://myazure.openai.azure.com"), // Same
+					APIVersion: schemas.NewEnvVar("2024-02-01"),            // Same
 					Deployments: map[string]string{
 						"gpt-4": "gpt-4-deployment", // Same
 					},
@@ -5468,14 +5468,14 @@ func TestProviderHashComparison_AzureDBValuePreservedWhenHashMatches(t *testing.
 	}
 
 	// === Verify DB value was NOT overwritten ===
-	if existingConfig.Keys[0].Value != "DASHBOARD-EDITED-SECRET-KEY" {
+	if existingConfig.Keys[0].Value.GetValue() != "DASHBOARD-EDITED-SECRET-KEY" {
 		t.Errorf("DB value should NOT be overwritten! Expected 'DASHBOARD-EDITED-SECRET-KEY', got '%s'",
 			existingConfig.Keys[0].Value)
 	}
 	t.Log("✓ DB value preserved (dashboard edit NOT overwritten)")
 
 	// === Verify Azure config in DB is intact ===
-	if existingConfig.Keys[0].AzureKeyConfig.Endpoint != "https://myazure.openai.azure.com" {
+	if existingConfig.Keys[0].AzureKeyConfig.Endpoint.GetValue() != "https://myazure.openai.azure.com" {
 		t.Error("Azure endpoint should be preserved")
 	}
 	t.Log("✓ Azure config preserved in DB")
@@ -5492,12 +5492,12 @@ func TestProviderHashComparison_BedrockDBValuePreservedWhenHashMatches(t *testin
 			{
 				ID:     "bedrock-key-1",
 				Name:   "aws-bedrock-key",
-				Value:  "",
+				Value:  *schemas.NewEnvVar(""),
 				Weight: 1,
 				BedrockKeyConfig: &schemas.BedrockKeyConfig{
-					AccessKey: "DASHBOARD-EDITED-ACCESS-KEY", // Dashboard edited!
-					SecretKey: "DASHBOARD-EDITED-SECRET-KEY", // Dashboard edited!
-					Region:    stringPtr("us-east-1"),
+					AccessKey: *schemas.NewEnvVar("DASHBOARD-EDITED-ACCESS-KEY"), // Dashboard edited!
+					SecretKey: *schemas.NewEnvVar("DASHBOARD-EDITED-SECRET-KEY"), // Dashboard edited!
+					Region:    schemas.NewEnvVar("us-east-1"),
 					Deployments: map[string]string{
 						"claude-3": "anthropic.claude-3-sonnet-20240229-v1:0",
 					},
@@ -5524,12 +5524,12 @@ func TestProviderHashComparison_BedrockDBValuePreservedWhenHashMatches(t *testin
 			{
 				ID:     "bedrock-key-1",
 				Name:   "aws-bedrock-key",
-				Value:  "",
+				Value:  *schemas.NewEnvVar(""),
 				Weight: 1,
 				BedrockKeyConfig: &schemas.BedrockKeyConfig{
-					AccessKey: "AKIAIOSFODNN7EXAMPLE",                     // Different!
-					SecretKey: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY", // Different!
-					Region:    stringPtr("us-east-1"),                     // Same
+					AccessKey: *schemas.NewEnvVar("AKIAIOSFODNN7EXAMPLE"),                     // Different!
+					SecretKey: *schemas.NewEnvVar("wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"), // Different!
+					Region:    schemas.NewEnvVar("us-east-1"),                     // Same
 					Deployments: map[string]string{
 						"claude-3": "anthropic.claude-3-sonnet-20240229-v1:0", // Same
 					},
@@ -5560,18 +5560,18 @@ func TestProviderHashComparison_BedrockDBValuePreservedWhenHashMatches(t *testin
 	}
 
 	// === Verify DB credentials were NOT overwritten ===
-	if existingConfig.Keys[0].BedrockKeyConfig.AccessKey != "DASHBOARD-EDITED-ACCESS-KEY" {
+	if existingConfig.Keys[0].BedrockKeyConfig.AccessKey.GetValue() != "DASHBOARD-EDITED-ACCESS-KEY" {
 		t.Errorf("DB AccessKey should NOT be overwritten! Expected 'DASHBOARD-EDITED-ACCESS-KEY', got '%s'",
 			existingConfig.Keys[0].BedrockKeyConfig.AccessKey)
 	}
-	if existingConfig.Keys[0].BedrockKeyConfig.SecretKey != "DASHBOARD-EDITED-SECRET-KEY" {
+	if existingConfig.Keys[0].BedrockKeyConfig.SecretKey.GetValue() != "DASHBOARD-EDITED-SECRET-KEY" {
 		t.Errorf("DB SecretKey should NOT be overwritten! Expected 'DASHBOARD-EDITED-SECRET-KEY', got '%s'",
 			existingConfig.Keys[0].BedrockKeyConfig.SecretKey)
 	}
 	t.Log("✓ DB credentials preserved (dashboard edits NOT overwritten)")
 
 	// === Verify Bedrock config in DB is intact ===
-	if *existingConfig.Keys[0].BedrockKeyConfig.Region != "us-east-1" {
+	if existingConfig.Keys[0].BedrockKeyConfig.Region.GetValue() != "us-east-1" {
 		t.Error("Bedrock region should be preserved")
 	}
 	t.Log("✓ Bedrock config preserved in DB")
@@ -5588,11 +5588,11 @@ func TestProviderHashComparison_AzureConfigChangedInFile(t *testing.T) {
 			{
 				ID:     "azure-key-1",
 				Name:   "azure-openai-key",
-				Value:  "azure-api-key-123",
+				Value:  *schemas.NewEnvVar("azure-api-key-123"),
 				Weight: 1,
 				AzureKeyConfig: &schemas.AzureKeyConfig{
-					Endpoint:   "https://old-azure.openai.azure.com",
-					APIVersion: stringPtr("2024-02-01"),
+					Endpoint:   *schemas.NewEnvVar("https://old-azure.openai.azure.com"),
+					APIVersion: schemas.NewEnvVar("2024-02-01"),
 				},
 			},
 		},
@@ -5615,11 +5615,11 @@ func TestProviderHashComparison_AzureConfigChangedInFile(t *testing.T) {
 			{
 				ID:     "azure-key-1",
 				Name:   "azure-openai-key",
-				Value:  "azure-api-key-123",
+				Value:  *schemas.NewEnvVar("azure-api-key-123"),
 				Weight: 1,
 				AzureKeyConfig: &schemas.AzureKeyConfig{
-					Endpoint:   "https://NEW-azure.openai.azure.com", // Changed!
-					APIVersion: stringPtr("2024-10-21"),              // Changed!
+					Endpoint:   *schemas.NewEnvVar("https://NEW-azure.openai.azure.com"), // Changed!
+					APIVersion: schemas.NewEnvVar("2024-10-21"),              // Changed!
 					Deployments: map[string]string{
 						"gpt-4o": "gpt-4o-deployment", // Added!
 					},
@@ -5652,10 +5652,10 @@ func TestProviderHashComparison_AzureConfigChangedInFile(t *testing.T) {
 	if updatedConfig.ConfigHash != fileHash {
 		t.Error("Expected DB hash to be updated")
 	}
-	if updatedConfig.Keys[0].AzureKeyConfig.Endpoint != "https://NEW-azure.openai.azure.com" {
+	if updatedConfig.Keys[0].AzureKeyConfig.Endpoint.GetValue() != "https://NEW-azure.openai.azure.com" {
 		t.Errorf("Expected new Azure endpoint, got %s", updatedConfig.Keys[0].AzureKeyConfig.Endpoint)
 	}
-	if *updatedConfig.Keys[0].AzureKeyConfig.APIVersion != "2024-10-21" {
+	if updatedConfig.Keys[0].AzureKeyConfig.APIVersion.GetValue() != "2024-10-21" {
 		t.Errorf("Expected new API version, got %s", *updatedConfig.Keys[0].AzureKeyConfig.APIVersion)
 	}
 	if !updatedConfig.SendBackRawResponse {
@@ -5676,12 +5676,12 @@ func TestProviderHashComparison_BedrockConfigChangedInFile(t *testing.T) {
 			{
 				ID:     "bedrock-key-1",
 				Name:   "aws-bedrock-key",
-				Value:  "",
+				Value:  *schemas.NewEnvVar(""),
 				Weight: 1,
 				BedrockKeyConfig: &schemas.BedrockKeyConfig{
-					AccessKey: "AKIAIOSFODNN7EXAMPLE",
-					SecretKey: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
-					Region:    stringPtr("us-east-1"),
+					AccessKey: *schemas.NewEnvVar("AKIAIOSFODNN7EXAMPLE"),
+					SecretKey: *schemas.NewEnvVar("wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"),
+					Region:    schemas.NewEnvVar("us-east-1"),
 				},
 			},
 		},
@@ -5705,13 +5705,13 @@ func TestProviderHashComparison_BedrockConfigChangedInFile(t *testing.T) {
 			{
 				ID:     "bedrock-key-1",
 				Name:   "aws-bedrock-key",
-				Value:  "",
+				Value:  *schemas.NewEnvVar(""),
 				Weight: 1,
 				BedrockKeyConfig: &schemas.BedrockKeyConfig{
-					AccessKey: "AKIAIOSFODNN7EXAMPLE",
-					SecretKey: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
-					Region:    stringPtr("us-west-2"),                                                            // Changed!
-					ARN:       stringPtr("arn:aws:bedrock:us-west-2:123456789012:inference-profile/new-profile"), // Added!
+					AccessKey: *schemas.NewEnvVar("AKIAIOSFODNN7EXAMPLE"),
+					SecretKey: *schemas.NewEnvVar("wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"),
+					Region:    schemas.NewEnvVar("us-west-2"),                                                            // Changed!
+					ARN:       schemas.NewEnvVar("arn:aws:bedrock:us-west-2:123456789012:inference-profile/new-profile"), // Added!
 					Deployments: map[string]string{
 						"claude-3-opus": "anthropic.claude-3-opus-20240229-v1:0", // Added!
 					},
@@ -5745,7 +5745,7 @@ func TestProviderHashComparison_BedrockConfigChangedInFile(t *testing.T) {
 	if updatedConfig.ConfigHash != fileHash {
 		t.Error("Expected DB hash to be updated")
 	}
-	if *updatedConfig.Keys[0].BedrockKeyConfig.Region != "us-west-2" {
+	if updatedConfig.Keys[0].BedrockKeyConfig.Region.GetValue() != "us-west-2" {
 		t.Errorf("Expected new Bedrock region, got %s", *updatedConfig.Keys[0].BedrockKeyConfig.Region)
 	}
 	if updatedConfig.Keys[0].BedrockKeyConfig.ARN == nil {
@@ -6817,7 +6817,7 @@ func TestSQLite_Provider_DBOnlyProvider_Preserved(t *testing.T) {
 			{
 				ID:     uuid.NewString(),
 				Name:   "anthropic-key-1",
-				Value:  "sk-anthropic-123",
+				Value:  *schemas.NewEnvVar("sk-anthropic-123"),
 				Weight: 1,
 			},
 		},
@@ -6882,7 +6882,7 @@ func TestSQLite_Provider_RoundTrip(t *testing.T) {
 	originalKeyValue := dbProviders1[schemas.OpenAI].Keys[0].Value
 
 	// Modify key value in DB (simulating dashboard edit)
-	dbProviders1[schemas.OpenAI].Keys[0].Value = "sk-dashboard-modified"
+	dbProviders1[schemas.OpenAI].Keys[0].Value = *schemas.NewEnvVar("sk-dashboard-modified")
 	// Note: We keep the same hash since only the key value changed, not provider config
 	err = config1.ConfigStore.UpdateProvidersConfig(ctx, dbProviders1)
 	if err != nil {
@@ -6923,7 +6923,7 @@ func TestSQLite_Key_NewKeyFromFile(t *testing.T) {
 	providers := map[string]configstore.ProviderConfig{
 		"openai": {
 			Keys: []schemas.Key{
-				{ID: uuid.NewString(), Name: "openai-key-1", Value: "sk-key1-123", Weight: 1},
+				{ID: uuid.NewString(), Name: "openai-key-1", Value: *schemas.NewEnvVar("sk-key1-123"), Weight: 1},
 			},
 			NetworkConfig: &schemas.NetworkConfig{BaseURL: "https://api.openai.com"},
 		},
@@ -6958,7 +6958,7 @@ func TestSQLite_Key_HashMatch_DBKeyPreserved(t *testing.T) {
 	providers := map[string]configstore.ProviderConfig{
 		"openai": {
 			Keys: []schemas.Key{
-				{ID: uuid.NewString(), Name: "key-1", Value: "sk-key1-123", Weight: 1},
+				{ID: uuid.NewString(), Name: "key-1", Value: *schemas.NewEnvVar("sk-key1-123"), Weight: 1},
 			},
 			NetworkConfig: &schemas.NetworkConfig{BaseURL: "https://api.openai.com"},
 		},
@@ -7008,7 +7008,7 @@ func TestSQLite_Key_DashboardAddedKey_Preserved(t *testing.T) {
 	providers := map[string]configstore.ProviderConfig{
 		"openai": {
 			Keys: []schemas.Key{
-				{ID: keyID1, Name: "file-key", Value: "sk-file-123", Weight: 1},
+				{ID: keyID1, Name: "file-key", Value: *schemas.NewEnvVar("sk-file-123"), Weight: 1},
 			},
 			NetworkConfig: &schemas.NetworkConfig{BaseURL: "https://api.openai.com"},
 		},
@@ -7029,7 +7029,7 @@ func TestSQLite_Key_DashboardAddedKey_Preserved(t *testing.T) {
 	openaiConfig.Keys = append(openaiConfig.Keys, schemas.Key{
 		ID:     uuid.NewString(),
 		Name:   "dashboard-key",
-		Value:  "sk-dashboard-456",
+		Value:  *schemas.NewEnvVar("sk-dashboard-456"),
 		Weight: 1,
 	})
 	dbProviders1[schemas.OpenAI] = openaiConfig
@@ -7075,7 +7075,7 @@ func TestSQLite_Key_KeyValueChange_Detected(t *testing.T) {
 	providers := map[string]configstore.ProviderConfig{
 		"openai": {
 			Keys: []schemas.Key{
-				{ID: keyID, Name: "test-key", Value: "sk-original-123", Weight: 1},
+				{ID: keyID, Name: "test-key", Value: *schemas.NewEnvVar("sk-original-123"), Weight: 1},
 			},
 			NetworkConfig: &schemas.NetworkConfig{BaseURL: "https://api.openai.com"},
 		},
@@ -7092,7 +7092,7 @@ func TestSQLite_Key_KeyValueChange_Detected(t *testing.T) {
 
 	// Verify original value
 	dbProviders1, _ := config1.ConfigStore.GetProvidersConfig(ctx)
-	if dbProviders1[schemas.OpenAI].Keys[0].Value != "sk-original-123" {
+	if dbProviders1[schemas.OpenAI].Keys[0].Value.GetValue() != "sk-original-123" {
 		t.Errorf("Expected original key value, got %s", dbProviders1[schemas.OpenAI].Keys[0].Value)
 	}
 	config1.ConfigStore.Close(ctx)
@@ -7101,7 +7101,7 @@ func TestSQLite_Key_KeyValueChange_Detected(t *testing.T) {
 	providers2 := map[string]configstore.ProviderConfig{
 		"openai": {
 			Keys: []schemas.Key{
-				{ID: keyID, Name: "test-key", Value: "sk-modified-456", Weight: 1},
+				{ID: keyID, Name: "test-key", Value: *schemas.NewEnvVar("sk-modified-456"), Weight: 1},
 			},
 			NetworkConfig: &schemas.NetworkConfig{BaseURL: "https://api.openai.com/v2"}, // Changed to trigger hash mismatch
 		},
@@ -7118,7 +7118,7 @@ func TestSQLite_Key_KeyValueChange_Detected(t *testing.T) {
 
 	// When hash mismatches (provider config changed), file key value should be synced
 	dbProviders2, _ := config2.ConfigStore.GetProvidersConfig(ctx)
-	if dbProviders2[schemas.OpenAI].Keys[0].Value != "sk-modified-456" {
+	if dbProviders2[schemas.OpenAI].Keys[0].Value.GetValue() != "sk-modified-456" {
 		t.Errorf("Expected key value to be updated to 'sk-modified-456', got '%s'", dbProviders2[schemas.OpenAI].Keys[0].Value)
 	}
 }
@@ -7134,8 +7134,8 @@ func TestSQLite_Key_MultipleKeys_MergeLogic(t *testing.T) {
 	providers := map[string]configstore.ProviderConfig{
 		"openai": {
 			Keys: []schemas.Key{
-				{ID: keyID1, Name: "key-1", Value: "sk-key1-123", Weight: 1},
-				{ID: keyID2, Name: "key-2", Value: "sk-key2-456", Weight: 2},
+				{ID: keyID1, Name: "key-1", Value: *schemas.NewEnvVar("sk-key1-123"), Weight: 1},
+				{ID: keyID2, Name: "key-2", Value: *schemas.NewEnvVar("sk-key2-456"), Weight: 2},
 			},
 			NetworkConfig: &schemas.NetworkConfig{BaseURL: "https://api.openai.com"},
 		},
@@ -7161,7 +7161,7 @@ func TestSQLite_Key_MultipleKeys_MergeLogic(t *testing.T) {
 	openaiConfig.Keys = append(openaiConfig.Keys, schemas.Key{
 		ID:     uuid.NewString(),
 		Name:   "key-3-dashboard",
-		Value:  "sk-key3-789",
+		Value:  *schemas.NewEnvVar("sk-key3-789"),
 		Weight: 1,
 	})
 	dbProviders1[schemas.OpenAI] = openaiConfig
@@ -7583,7 +7583,7 @@ func TestSQLite_VirtualKey_MergePath_WithProviderConfigKeys(t *testing.T) {
 	providers := map[string]configstore.ProviderConfig{
 		"openai": {
 			Keys: []schemas.Key{
-				{ID: keyID, Name: "openai-key-1", Value: "sk-test-123", Weight: 1},
+				{ID: keyID, Name: "openai-key-1", Value: *schemas.NewEnvVar("sk-test-123"), Weight: 1},
 			},
 			NetworkConfig: &schemas.NetworkConfig{BaseURL: "https://api.openai.com"},
 		},
@@ -7829,7 +7829,7 @@ func TestSQLite_VKProviderConfig_KeyReference(t *testing.T) {
 	providers := map[string]configstore.ProviderConfig{
 		"openai": {
 			Keys: []schemas.Key{
-				{ID: keyID, Name: "openai-key-1", Value: "sk-test-123", Weight: 1},
+				{ID: keyID, Name: "openai-key-1", Value: *schemas.NewEnvVar("sk-test-123"), Weight: 1},
 			},
 			NetworkConfig: &schemas.NetworkConfig{BaseURL: "https://api.openai.com"},
 		},
@@ -8089,8 +8089,8 @@ func TestSQLite_FullLifecycle_InitialLoad(t *testing.T) {
 	providers := map[string]configstore.ProviderConfig{
 		"openai": {
 			Keys: []schemas.Key{
-				{ID: keyID1, Name: "openai-key-1", Value: "sk-openai-123", Weight: 1},
-				{ID: keyID2, Name: "openai-key-2", Value: "sk-openai-456", Weight: 2},
+				{ID: keyID1, Name: "openai-key-1", Value: *schemas.NewEnvVar("sk-openai-123"), Weight: 1},
+				{ID: keyID2, Name: "openai-key-2", Value: *schemas.NewEnvVar("sk-openai-456"), Weight: 2},
 			},
 			NetworkConfig: &schemas.NetworkConfig{
 				BaseURL: "https://api.openai.com",
@@ -8102,7 +8102,7 @@ func TestSQLite_FullLifecycle_InitialLoad(t *testing.T) {
 		},
 		"anthropic": {
 			Keys: []schemas.Key{
-				{ID: uuid.NewString(), Name: "anthropic-key-1", Value: "sk-anthropic-123", Weight: 1},
+				{ID: uuid.NewString(), Name: "anthropic-key-1", Value: *schemas.NewEnvVar("sk-anthropic-123"), Weight: 1},
 			},
 			NetworkConfig: &schemas.NetworkConfig{
 				BaseURL: "https://api.anthropic.com",
@@ -8267,7 +8267,7 @@ func TestSQLite_FullLifecycle_FileChange_Selective(t *testing.T) {
 		"openai": makeProviderConfigWithNetwork("openai-key-1", "sk-openai-123", "https://api.openai.com"),
 		"anthropic": {
 			Keys: []schemas.Key{
-				{ID: uuid.NewString(), Name: "anthropic-key-1", Value: "sk-anthropic-123", Weight: 1},
+				{ID: uuid.NewString(), Name: "anthropic-key-1", Value: *schemas.NewEnvVar("sk-anthropic-123"), Weight: 1},
 			},
 			NetworkConfig: &schemas.NetworkConfig{BaseURL: "https://api.anthropic.com"},
 		},
@@ -8301,7 +8301,7 @@ func TestSQLite_FullLifecycle_FileChange_Selective(t *testing.T) {
 		"openai": makeProviderConfigWithNetwork("openai-key-1", "sk-openai-123", "https://api.openai.com/v2"), // Changed
 		"anthropic": {
 			Keys: []schemas.Key{
-				{ID: uuid.NewString(), Name: "anthropic-key-1", Value: "sk-anthropic-123", Weight: 1},
+				{ID: uuid.NewString(), Name: "anthropic-key-1", Value: *schemas.NewEnvVar("sk-anthropic-123"), Weight: 1},
 			},
 			NetworkConfig: &schemas.NetworkConfig{BaseURL: "https://api.anthropic.com"}, // Unchanged
 		},
@@ -8357,7 +8357,7 @@ func TestSQLite_FullLifecycle_DashboardEdits_ThenFileUnchanged(t *testing.T) {
 	providers := map[string]configstore.ProviderConfig{
 		"openai": {
 			Keys: []schemas.Key{
-				{ID: keyID, Name: "openai-key-1", Value: "sk-original-123", Weight: 1},
+				{ID: keyID, Name: "openai-key-1", Value: *schemas.NewEnvVar("sk-original-123"), Weight: 1},
 			},
 			NetworkConfig: &schemas.NetworkConfig{BaseURL: "https://api.openai.com"},
 		},
@@ -8382,7 +8382,7 @@ func TestSQLite_FullLifecycle_DashboardEdits_ThenFileUnchanged(t *testing.T) {
 	openaiConfig.Keys = append(openaiConfig.Keys, schemas.Key{
 		ID:     uuid.NewString(),
 		Name:   "dashboard-key",
-		Value:  "sk-dashboard-789",
+		Value:  *schemas.NewEnvVar("sk-dashboard-789"),
 		Weight: 1,
 	})
 	dbProviders1[schemas.OpenAI] = openaiConfig
@@ -8608,7 +8608,7 @@ func TestSQLite_VirtualKey_WithMCPConfigs(t *testing.T) {
 	providers := map[string]configstore.ProviderConfig{
 		"openai": {
 			Keys: []schemas.Key{
-				{ID: uuid.NewString(), Name: "openai-key", Value: "sk-test123", Weight: 1},
+				{ID: uuid.NewString(), Name: "openai-key", Value: *schemas.NewEnvVar("sk-test123"), Weight: 1},
 			},
 		},
 	}
@@ -8638,7 +8638,7 @@ func TestSQLite_VirtualKey_WithMCPConfigs(t *testing.T) {
 		Name:           "test-mcp-client",
 		ConnectionType: schemas.MCPConnectionTypeHTTP,
 	}
-	err = config1.ConfigStore.CreateMCPClientConfig(ctx, mcpClientConfig, nil)
+	err = config1.ConfigStore.CreateMCPClientConfig(ctx, mcpClientConfig)
 	if err != nil {
 		t.Fatalf("Failed to create MCP client: %v", err)
 	}
@@ -8697,7 +8697,7 @@ func TestSQLite_VKMCPConfig_Reconciliation(t *testing.T) {
 	providers := map[string]configstore.ProviderConfig{
 		"openai": {
 			Keys: []schemas.Key{
-				{ID: uuid.NewString(), Name: "openai-key", Value: "sk-test123", Weight: 1},
+				{ID: uuid.NewString(), Name: "openai-key", Value: *schemas.NewEnvVar("sk-test123"), Weight: 1},
 			},
 		},
 	}
@@ -8727,7 +8727,7 @@ func TestSQLite_VKMCPConfig_Reconciliation(t *testing.T) {
 		Name:           "mcp-client-1",
 		ConnectionType: schemas.MCPConnectionTypeHTTP,
 	}
-	err = config1.ConfigStore.CreateMCPClientConfig(ctx, mcpClientConfig1, nil)
+	err = config1.ConfigStore.CreateMCPClientConfig(ctx, mcpClientConfig1)
 	if err != nil {
 		t.Fatalf("Failed to create MCP client 1: %v", err)
 	}
@@ -8737,7 +8737,7 @@ func TestSQLite_VKMCPConfig_Reconciliation(t *testing.T) {
 		Name:           "mcp-client-2",
 		ConnectionType: schemas.MCPConnectionTypeHTTP,
 	}
-	err = config1.ConfigStore.CreateMCPClientConfig(ctx, mcpClientConfig2, nil)
+	err = config1.ConfigStore.CreateMCPClientConfig(ctx, mcpClientConfig2)
 	if err != nil {
 		t.Fatalf("Failed to create MCP client 2: %v", err)
 	}
@@ -8859,12 +8859,12 @@ func TestSQLite_VirtualKey_DashboardProviderConfig_DeletedOnFileChange(t *testin
 	providers := map[string]configstore.ProviderConfig{
 		"openai": {
 			Keys: []schemas.Key{
-				{ID: uuid.NewString(), Name: "openai-key", Value: "sk-openai-123", Weight: 1},
+				{ID: uuid.NewString(), Name: "openai-key", Value: *schemas.NewEnvVar("sk-openai-123"), Weight: 1},
 			},
 		},
 		"anthropic": {
 			Keys: []schemas.Key{
-				{ID: uuid.NewString(), Name: "anthropic-key", Value: "sk-anthropic-123", Weight: 1},
+				{ID: uuid.NewString(), Name: "anthropic-key", Value: *schemas.NewEnvVar("sk-anthropic-123"), Weight: 1},
 			},
 		},
 	}
@@ -9019,7 +9019,7 @@ func TestSQLite_VirtualKey_DashboardMCPConfig_DeletedOnFileChange(t *testing.T) 
 	providers := map[string]configstore.ProviderConfig{
 		"openai": {
 			Keys: []schemas.Key{
-				{ID: uuid.NewString(), Name: "openai-key", Value: "sk-openai-123", Weight: 1},
+				{ID: uuid.NewString(), Name: "openai-key", Value: *schemas.NewEnvVar("sk-openai-123"), Weight: 1},
 			},
 		},
 	}
@@ -9049,7 +9049,7 @@ func TestSQLite_VirtualKey_DashboardMCPConfig_DeletedOnFileChange(t *testing.T) 
 		Name:           "mcp-client-1",
 		ConnectionType: schemas.MCPConnectionTypeHTTP,
 	}
-	err = config1.ConfigStore.CreateMCPClientConfig(ctx, mcpClient1Config, nil)
+	err = config1.ConfigStore.CreateMCPClientConfig(ctx, mcpClient1Config)
 	if err != nil {
 		t.Fatalf("Failed to create MCP client 1: %v", err)
 	}
@@ -9059,7 +9059,7 @@ func TestSQLite_VirtualKey_DashboardMCPConfig_DeletedOnFileChange(t *testing.T) 
 		Name:           "mcp-client-2",
 		ConnectionType: schemas.MCPConnectionTypeHTTP,
 	}
-	err = config1.ConfigStore.CreateMCPClientConfig(ctx, mcpClient2Config, nil)
+	err = config1.ConfigStore.CreateMCPClientConfig(ctx, mcpClient2Config)
 	if err != nil {
 		t.Fatalf("Failed to create MCP client 2: %v", err)
 	}
@@ -9189,7 +9189,7 @@ func TestSQLite_VKMCPConfig_AddRemove(t *testing.T) {
 	providers := map[string]configstore.ProviderConfig{
 		"openai": {
 			Keys: []schemas.Key{
-				{ID: uuid.NewString(), Name: "openai-key", Value: "sk-test123", Weight: 1},
+				{ID: uuid.NewString(), Name: "openai-key", Value: *schemas.NewEnvVar("sk-test123"), Weight: 1},
 			},
 		},
 	}
@@ -9214,8 +9214,8 @@ func TestSQLite_VKMCPConfig_AddRemove(t *testing.T) {
 	}
 
 	// Create MCP clients
-	config1.ConfigStore.CreateMCPClientConfig(ctx, schemas.MCPClientConfig{ID: "mcp-1", Name: "mcp-1", ConnectionType: schemas.MCPConnectionTypeHTTP}, nil)
-	config1.ConfigStore.CreateMCPClientConfig(ctx, schemas.MCPClientConfig{ID: "mcp-2", Name: "mcp-2", ConnectionType: schemas.MCPConnectionTypeHTTP}, nil)
+	config1.ConfigStore.CreateMCPClientConfig(ctx, schemas.MCPClientConfig{ID: "mcp-1", Name: "mcp-1", ConnectionType: schemas.MCPConnectionTypeHTTP})
+	config1.ConfigStore.CreateMCPClientConfig(ctx, schemas.MCPClientConfig{ID: "mcp-2", Name: "mcp-2", ConnectionType: schemas.MCPConnectionTypeHTTP})
 
 	mcpClient1, _ := config1.ConfigStore.GetMCPClientByName(ctx, "mcp-1")
 	mcpClient2, _ := config1.ConfigStore.GetMCPClientByName(ctx, "mcp-2")
@@ -9320,7 +9320,7 @@ func TestSQLite_VKMCPConfig_UpdateTools(t *testing.T) {
 	providers := map[string]configstore.ProviderConfig{
 		"openai": {
 			Keys: []schemas.Key{
-				{ID: uuid.NewString(), Name: "openai-key", Value: "sk-test123", Weight: 1},
+				{ID: uuid.NewString(), Name: "openai-key", Value: *schemas.NewEnvVar("sk-test123"), Weight: 1},
 			},
 		},
 	}
@@ -9336,7 +9336,7 @@ func TestSQLite_VKMCPConfig_UpdateTools(t *testing.T) {
 	}
 
 	// Create MCP client
-	config1.ConfigStore.CreateMCPClientConfig(ctx, schemas.MCPClientConfig{ID: "mcp-client", Name: "mcp-client", ConnectionType: schemas.MCPConnectionTypeHTTP}, nil)
+	config1.ConfigStore.CreateMCPClientConfig(ctx, schemas.MCPClientConfig{ID: "mcp-client", Name: "mcp-client", ConnectionType: schemas.MCPConnectionTypeHTTP})
 	mcpClient, _ := config1.ConfigStore.GetMCPClientByName(ctx, "mcp-client")
 
 	// Create VK with MCP config
@@ -9414,7 +9414,7 @@ func TestSQLite_VK_ProviderAndMCPConfigs_Combined(t *testing.T) {
 	providers := map[string]configstore.ProviderConfig{
 		"openai": {
 			Keys: []schemas.Key{
-				{ID: keyID, Name: "openai-key", Value: "sk-test123", Weight: 1},
+				{ID: keyID, Name: "openai-key", Value: *schemas.NewEnvVar("sk-test123"), Weight: 1},
 			},
 		},
 	}
@@ -9430,7 +9430,7 @@ func TestSQLite_VK_ProviderAndMCPConfigs_Combined(t *testing.T) {
 	}
 
 	// Create MCP client
-	config1.ConfigStore.CreateMCPClientConfig(ctx, schemas.MCPClientConfig{ID: "mcp-client", Name: "mcp-client", ConnectionType: schemas.MCPConnectionTypeHTTP}, nil)
+	config1.ConfigStore.CreateMCPClientConfig(ctx, schemas.MCPClientConfig{ID: "mcp-client", Name: "mcp-client", ConnectionType: schemas.MCPConnectionTypeHTTP})
 	mcpClient, _ := config1.ConfigStore.GetMCPClientByName(ctx, "mcp-client")
 
 	config1.ConfigStore.Close(ctx)
@@ -9522,7 +9522,7 @@ func TestGenerateKeyHash_StableOrdering(t *testing.T) {
 	keyOrderA := schemas.Key{
 		ID:     "key-1",
 		Name:   "test-key",
-		Value:  "sk-123",
+		Value:  *schemas.NewEnvVar("sk-123"),
 		Models: []string{"gpt-4", "gpt-3.5-turbo", "gpt-4-turbo"},
 		Weight: 1.5,
 	}
@@ -9531,7 +9531,7 @@ func TestGenerateKeyHash_StableOrdering(t *testing.T) {
 	keyOrderB := schemas.Key{
 		ID:     "key-1",
 		Name:   "test-key",
-		Value:  "sk-123",
+		Value:  *schemas.NewEnvVar("sk-123"),
 		Models: []string{"gpt-4-turbo", "gpt-3.5-turbo", "gpt-4"},
 		Weight: 1.5,
 	}
@@ -9540,7 +9540,7 @@ func TestGenerateKeyHash_StableOrdering(t *testing.T) {
 	keyOrderC := schemas.Key{
 		ID:     "key-1",
 		Name:   "test-key",
-		Value:  "sk-123",
+		Value:  *schemas.NewEnvVar("sk-123"),
 		Models: []string{"gpt-3.5-turbo", "gpt-4-turbo", "gpt-4"},
 		Weight: 1.5,
 	}
@@ -10917,9 +10917,9 @@ func TestGenerateMCPClientHash(t *testing.T) {
 		ClientID:         "mcp-1",
 		Name:             "Test MCP",
 		ConnectionType:   "sse",
-		ConnectionString: &connStr,
+		ConnectionString: schemas.NewEnvVar(connStr),
 		ToolsToExecute:   []string{"tool1", "tool2"},
-		Headers:          map[string]string{"Authorization": "Bearer token"},
+		Headers:          map[string]schemas.EnvVar{"Authorization": *schemas.NewEnvVar("Bearer token")},
 	}
 
 	hash1, err := configstore.GenerateMCPClientHash(mcp1)
@@ -10963,7 +10963,7 @@ func TestGenerateMCPClientHash(t *testing.T) {
 	// Different ConnectionString should produce different hash
 	newConnStr := "http://localhost:9090"
 	mcp5 := mcp1
-	mcp5.ConnectionString = &newConnStr
+	mcp5.ConnectionString = schemas.NewEnvVar(newConnStr)
 	hash5, _ := configstore.GenerateMCPClientHash(mcp5)
 	if hash1 == hash5 {
 		t.Error("Different ConnectionString should produce different hash")
@@ -10979,7 +10979,7 @@ func TestGenerateMCPClientHash(t *testing.T) {
 
 	// Different Headers should produce different hash
 	mcp7 := mcp1
-	mcp7.Headers = map[string]string{"X-Custom": "value"}
+	mcp7.Headers = map[string]schemas.EnvVar{"X-Custom": *schemas.NewEnvVar("value")}
 	hash7, _ := configstore.GenerateMCPClientHash(mcp7)
 	if hash1 == hash7 {
 		t.Error("Different Headers should produce different hash")
@@ -10995,7 +10995,7 @@ func TestGenerateMCPClientHash(t *testing.T) {
 
 	// Headers order should not matter (sorted by key)
 	mcp9 := mcp1
-	mcp9.Headers = map[string]string{"Authorization": "Bearer token"} // Same content
+	mcp9.Headers = map[string]schemas.EnvVar{"Authorization": *schemas.NewEnvVar("Bearer token")} // Same content
 	hash9, _ := configstore.GenerateMCPClientHash(mcp9)
 	if hash1 != hash9 {
 		t.Error("Same headers should produce same hash")
@@ -11441,7 +11441,7 @@ func TestGenerateMCPClientHash_RuntimeVsMigrationParity(t *testing.T) {
 			ConnectionType: "stdio",
 			StdioConfig:    stdioConfig,
 			ToolsToExecute: []string{},
-			Headers:        map[string]string{},
+			Headers:        map[string]schemas.EnvVar{},
 		}
 
 		// Generate hash BEFORE saving (this is what config file processing does)
@@ -11486,9 +11486,9 @@ func TestGenerateMCPClientHash_RuntimeVsMigrationParity(t *testing.T) {
 			ClientID:         uuid.New().String(),
 			Name:             "Test MCP Tools " + uuid.New().String(),
 			ConnectionType:   "sse",
-			ConnectionString: &connStr,
+			ConnectionString: schemas.NewEnvVar(connStr),
 			ToolsToExecute:   tools,
-			Headers:          map[string]string{},
+			Headers:          map[string]schemas.EnvVar{},
 		}
 
 		hashBeforeSave, _ := configstore.GenerateMCPClientHash(mcpToSave)
@@ -11511,16 +11511,16 @@ func TestGenerateMCPClientHash_RuntimeVsMigrationParity(t *testing.T) {
 
 	// Test case 3: Headers field
 	t.Run("Headers_GORMRoundTrip", func(t *testing.T) {
-		headers := map[string]string{
-			"Authorization": "Bearer token123",
-			"X-Custom":      "value",
+		headers := map[string]schemas.EnvVar{
+			"Authorization": *schemas.NewEnvVar("Bearer token123"),
+			"X-Custom":      *schemas.NewEnvVar("value"),
 		}
 
 		mcpToSave := tables.TableMCPClient{
 			ClientID:         uuid.New().String(),
 			Name:             "Test MCP Headers " + uuid.New().String(),
 			ConnectionType:   "sse",
-			ConnectionString: &connStr,
+			ConnectionString: schemas.NewEnvVar(connStr),
 			ToolsToExecute:   []string{},
 			Headers:          headers,
 		}
@@ -11550,7 +11550,7 @@ func TestGenerateMCPClientHash_RuntimeVsMigrationParity(t *testing.T) {
 			Args:    []string{"-y", "server"},
 		}
 		tools := []string{"tool1", "tool2"}
-		headers := map[string]string{"Auth": "token"}
+		headers := map[string]schemas.EnvVar{"Auth": *schemas.NewEnvVar("token")}
 
 		mcpToSave := tables.TableMCPClient{
 			ClientID:       uuid.New().String(),
@@ -11583,9 +11583,9 @@ func TestGenerateMCPClientHash_RuntimeVsMigrationParity(t *testing.T) {
 			ClientID:         uuid.New().String(),
 			Name:             "Test MCP TxFind " + uuid.New().String(),
 			ConnectionType:   "sse",
-			ConnectionString: &connStr,
+			ConnectionString: schemas.NewEnvVar(connStr),
 			ToolsToExecute:   tools,
-			Headers:          map[string]string{},
+			Headers:          map[string]schemas.EnvVar{},
 		}
 
 		hashBeforeSave, _ := configstore.GenerateMCPClientHash(mcpToSave)
@@ -12020,15 +12020,15 @@ func TestGenerateKeyHash_RuntimeVsMigrationParity(t *testing.T) {
 	t.Run("Models_GORMRoundTrip", func(t *testing.T) {
 		models := []string{"gpt-4", "gpt-3.5-turbo", "gpt-4-turbo"}
 
-		keyToSave := tables.TableKey{
-			Name:       "test-key-models-" + uuid.New().String(),
-			KeyID:      uuid.New().String(),
-			ProviderID: provider.ID,
-			Provider:   "openai",
-			Value:      "sk-123",
-			Models:     models,
-			Weight:     ptrFloat64(1.5),
-		}
+	keyToSave := tables.TableKey{
+		Name:       "test-key-models-" + uuid.New().String(),
+		KeyID:      uuid.New().String(),
+		ProviderID: provider.ID,
+		Provider:   "openai",
+		Value:      *schemas.NewEnvVar("sk-123"),
+		Models:     models,
+		Weight:     ptrFloat64(1.5),
+	}
 
 		// Generate hash using schemas.Key (what the hash function expects)
 		schemaKey := schemas.Key{
@@ -12066,8 +12066,8 @@ func TestGenerateKeyHash_RuntimeVsMigrationParity(t *testing.T) {
 	t.Run("AzureKeyConfig_GORMRoundTrip", func(t *testing.T) {
 		apiVersion := "2024-02-01"
 		azureConfig := &schemas.AzureKeyConfig{
-			Endpoint:    "https://myresource.openai.azure.com",
-			APIVersion:  &apiVersion,
+			Endpoint:    *schemas.NewEnvVar("https://myresource.openai.azure.com"),
+			APIVersion:  schemas.NewEnvVar(apiVersion),
 			Deployments: map[string]string{"gpt-4": "gpt-4-deployment"},
 		}
 
@@ -12076,7 +12076,7 @@ func TestGenerateKeyHash_RuntimeVsMigrationParity(t *testing.T) {
 			KeyID:          uuid.New().String(),
 			ProviderID:     provider.ID,
 			Provider:       "azure",
-			Value:          "azure-key-value",
+			Value:          *schemas.NewEnvVar("azure-key-value"),
 			Weight:         ptrFloat64(1.0),
 			AzureKeyConfig: azureConfig,
 		}
@@ -12119,14 +12119,14 @@ func TestGenerateKeyHash_RuntimeVsMigrationParity(t *testing.T) {
 
 		key1 := schemas.Key{
 			Name:   "test-key",
-			Value:  "sk-123",
+			Value:  *schemas.NewEnvVar("sk-123"),
 			Models: models1,
 			Weight: 1.0,
 		}
 
 		key2 := schemas.Key{
 			Name:   "test-key",
-			Value:  "sk-123",
+			Value:  *schemas.NewEnvVar("sk-123"),
 			Models: models2,
 			Weight: 1.0,
 		}
@@ -12278,7 +12278,7 @@ func TestKeyWeight_ZeroPreserved(t *testing.T) {
 	providers := map[string]configstore.ProviderConfig{
 		"openai": {
 			Keys: []schemas.Key{
-				{ID: keyID, Name: "zero-weight-key", Value: "sk-test123", Weight: 0}, // Explicit zero
+				{ID: keyID, Name: "zero-weight-key", Value: *schemas.NewEnvVar("sk-test123"), Weight: 0}, // Explicit zero
 			},
 		},
 	}
@@ -12315,7 +12315,7 @@ func TestKeyWeight_DefaultToOneWhenNotSet(t *testing.T) {
 	providers := map[string]configstore.ProviderConfig{
 		"openai": {
 			Keys: []schemas.Key{
-				{ID: keyID, Name: "default-weight-key", Value: "sk-test123", Weight: 1}, // Explicit 1 (default)
+				{ID: keyID, Name: "default-weight-key", Value: *schemas.NewEnvVar("sk-test123"), Weight: 1}, // Explicit 1 (default)
 			},
 		},
 	}
@@ -12348,7 +12348,7 @@ func TestSQLite_Key_WeightZero_RoundTrip(t *testing.T) {
 	providers := map[string]configstore.ProviderConfig{
 		"openai": {
 			Keys: []schemas.Key{
-				{ID: keyID, Name: "zero-weight-key", Value: "sk-test123", Weight: 0},
+				{ID: keyID, Name: "zero-weight-key", Value: *schemas.NewEnvVar("sk-test123"), Weight: 0},
 			},
 		},
 	}
@@ -12450,7 +12450,7 @@ func TestSQLite_VKProviderConfig_WeightZero_RoundTrip(t *testing.T) {
 	providers := map[string]configstore.ProviderConfig{
 		"openai": {
 			Keys: []schemas.Key{
-				{ID: keyID, Name: "openai-key", Value: "sk-test123", Weight: 1},
+				{ID: keyID, Name: "openai-key", Value: *schemas.NewEnvVar("sk-test123"), Weight: 1},
 			},
 		},
 	}
@@ -12520,13 +12520,13 @@ func TestKeyWeight_HashDiffersBetweenZeroAndOne(t *testing.T) {
 	keyWithZeroWeight := schemas.Key{
 		ID:     "test-key",
 		Name:   "test",
-		Value:  "sk-123",
+		Value:  *schemas.NewEnvVar("sk-123"),
 		Weight: 0,
 	}
 	keyWithOneWeight := schemas.Key{
 		ID:     "test-key",
 		Name:   "test",
-		Value:  "sk-123",
+		Value:  *schemas.NewEnvVar("sk-123"),
 		Weight: 1,
 	}
 

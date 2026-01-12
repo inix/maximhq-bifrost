@@ -91,7 +91,11 @@ export const DefaultBedrockKeyConfig: BedrockKeyConfig = {
 export interface ModelProviderKey {
 	id: string;
 	name: string;
-	value?: string;
+	value?: {
+		value: string;
+		env_var: string;
+		from_env: boolean;
+	};
 	models?: string[];
 	weight: number;
 	enabled?: boolean;
@@ -105,7 +109,11 @@ export interface ModelProviderKey {
 export const DefaultModelProviderKey: ModelProviderKey = {
 	id: "",
 	name: "",
-	value: "",
+	value: {
+		value: "",
+		env_var: "",
+		from_env: false,
+	},
 	models: [],
 	weight: 1.0,
 	enabled: true,

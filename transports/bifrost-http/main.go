@@ -92,6 +92,10 @@ func init() {
 	if defaultHost == "" {
 		defaultHost = bifrostServer.DefaultHost
 	}
+	defaultLogLevel := strings.ToLower(os.Getenv("LOG_LEVEL"))
+	if defaultLogLevel == "" {
+		defaultLogLevel = bifrostServer.DefaultLogLevel
+	}
 	// Initializing server
 	server = bifrostServer.NewBifrostHTTPServer(Version, uiContent)
 	// Updating server properties from flags
