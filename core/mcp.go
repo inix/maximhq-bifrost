@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/maximhq/bifrost/core/schemas"
+	mcpUtils "github.com/maximhq/bifrost/core/mcp"
 
 	"github.com/mark3labs/mcp-go/client"
 	"github.com/mark3labs/mcp-go/client/transport"
@@ -810,6 +811,10 @@ func (m *MCPManager) convertMCPToolToBifrostSchema(mcpTool *mcp.Tool) schemas.Ch
 	if len(mcpTool.InputSchema.Properties) > 0 {
 		orderedProps := make(schemas.OrderedMap, len(mcpTool.InputSchema.Properties))
 		maps.Copy(orderedProps, mcpTool.InputSchema.Properties)
+
+		// Fix array schemas: ensure all array properties have an 'items' field
+		mcpUtils.FixArraySchemas(orderedProps)
+
 		properties = &orderedProps
 	} else {
 		// OpenAI function calling API always expects object schemas with properties field present
@@ -1177,3 +1182,4 @@ func (m *MCPManager) cleanup() error {
 	m.logger.Info(MCPLogPrefix + " MCP cleanup completed")
 	return nil
 }
+

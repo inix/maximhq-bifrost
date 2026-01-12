@@ -163,6 +163,11 @@ type MockConfigStore struct {
 	clientConfigUpdated    bool
 	providersConfigUpdated bool
 	mcpConfigsCreated      []schemas.MCPClientConfig
+	mcpClientConfigUpdates []struct {
+		ID         string
+		Config     tables.TableMCPClient
+		EnvKeys    map[string][]configstore.EnvKeyInfo
+	}
 	governanceItemsCreated struct {
 		budgets     []tables.TableBudget
 		rateLimits  []tables.TableRateLimit
@@ -255,7 +260,16 @@ func (m *MockConfigStore) CreateMCPClientConfig(ctx context.Context, clientConfi
 	return nil
 }
 
-func (m *MockConfigStore) UpdateMCPClientConfig(ctx context.Context, id string, clientConfig schemas.MCPClientConfig, envKeys map[string][]configstore.EnvKeyInfo) error {
+func (m *MockConfigStore) UpdateMCPClientConfig(ctx context.Context, id string, clientConfig tables.TableMCPClient, envKeys map[string][]configstore.EnvKeyInfo) error {
+	m.mcpClientConfigUpdates = append(m.mcpClientConfigUpdates, struct {
+		ID      string
+		Config  tables.TableMCPClient
+		EnvKeys map[string][]configstore.EnvKeyInfo
+	}{
+		ID:      id,
+		Config:  clientConfig,
+		EnvKeys: envKeys,
+	})
 	return nil
 }
 
