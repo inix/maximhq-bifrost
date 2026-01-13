@@ -33,6 +33,7 @@ func RunAllComprehensiveTests(t *testing.T, client *bifrost.Bifrost, ctx context
 		RunMultipleToolCallsTest,
 		RunEnd2EndToolCallingTest,
 		RunAutomaticFunctionCallingTest,
+		RunWebSearchToolTest,
 		RunImageURLTest,
 		RunImageBase64Test,
 		RunMultipleImagesTest,
