@@ -98,7 +98,7 @@
             }
         ]
     },
-   "logs_store": {
+    "logs_store": {
         "config": {
             "path": "../../examples/configs/withvirtualkeys/logs.db"
         },
@@ -301,6 +301,6 @@
                     "weight": 1
                 }
             ]
-        } 
+        }
     }
 }
